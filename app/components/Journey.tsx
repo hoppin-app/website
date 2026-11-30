@@ -21,6 +21,7 @@ import {
   WifiSlashIcon,
   type Icon,
 } from "@phosphor-icons/react";
+import { AppIcon } from "./AppIcon";
 import AppStoreLink from "./AppStoreLink";
 import { Chip, StatusCard, glowFor, useIsDesktop, usePrefersReducedMotion } from "./StoryParts";
 
@@ -377,13 +378,7 @@ export default function Journey() {
 function Notification() {
   return (
     <div className="card flex items-start gap-3 rounded-[1.4rem] p-3.5">
-      <Image
-        src="/app-icon-96.webp"
-        alt=""
-        width={38}
-        height={38}
-        className="h-[38px] w-[38px] shrink-0 rounded-[10px]"
-      />
+      <AppIcon file={96} size={38} alt="" className="h-[38px] w-[38px] shrink-0 rounded-[10px]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">Ana Ribeiro</p>

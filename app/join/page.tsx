@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   AppleLogoIcon,
@@ -8,6 +7,7 @@ import {
   LockSimpleIcon,
   PathIcon,
 } from "@phosphor-icons/react/ssr";
+import { AppIcon } from "../components/AppIcon";
 import AppStoreLink from "../components/AppStoreLink";
 import Nav from "../components/Nav";
 import Reveal from "../components/Reveal";
@@ -54,11 +54,10 @@ export default function JoinPage() {
         <section className="px-5 pb-8 pt-28 sm:px-8 sm:pt-36">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal>
-              <Image
-                src="/app-icon-384.webp"
+              <AppIcon
+                file={384}
+                size={88}
                 alt="The hoppin app icon"
-                width={88}
-                height={88}
                 priority
                 className="mx-auto h-[88px] w-[88px] rounded-[21px] shadow-[var(--shadow-phone)]"
               />
