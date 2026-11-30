@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import {
   motion,
   useMotionValueEvent,
@@ -23,7 +22,7 @@ import {
 } from "@phosphor-icons/react";
 import { AppIcon } from "./AppIcon";
 import AppStoreLink from "./AppStoreLink";
-import { Chip, StatusCard, glowFor, useIsDesktop, usePrefersReducedMotion } from "./StoryParts";
+import { Chip, StatusCard, ThemedGlow, ThemedShot, useIsDesktop, usePrefersReducedMotion } from "./StoryParts";
 
 /* ==========================================================================
    The journey of one message
@@ -44,6 +43,7 @@ type Stage = {
   label?: string;
   title: string;
   body: string;
+  /** A screenshot without its theme and extension (ThemedShot adds them). */
   screen: string;
   card?: { icon: Icon; title: string; body: string };
   chip?: { icon: Icon; text: string };
@@ -54,14 +54,14 @@ const STAGES: Stage[] = [
     id: "intro",
     title: "Messages that find a way.",
     body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
-    screen: "/shots/conversation.webp",
+    screen: "/shots/conversation",
   },
   {
     id: "wifi",
     label: "Same Wi-Fi",
     title: "On the same Wi-Fi",
     body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
-    screen: "/shots/conversation.webp",
+    screen: "/shots/conversation",
     card: {
       icon: WifiHighIcon,
       title: "Delivered directly",
@@ -74,7 +74,7 @@ const STAGES: Stage[] = [
     label: "Internet",
     title: "Across the internet",
     body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
-    screen: "/shots/conversation.webp",
+    screen: "/shots/conversation",
     card: {
       icon: GlobeHemisphereWestIcon,
       title: "Sent straight across",
@@ -86,8 +86,8 @@ const STAGES: Stage[] = [
     id: "bluetooth",
     label: "No signal",
     title: "With no signal at all",
-    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Ana. Every phone on the way carries a sealed envelope it can’t open or address.",
-    screen: "/shots/mesh.webp",
+    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Wind. Every phone on the way carries a sealed envelope it can’t open or address.",
+    screen: "/shots/mesh",
     card: {
       icon: BluetoothIcon,
       title: "Carried by 2 phones nearby",
@@ -98,13 +98,13 @@ const STAGES: Stage[] = [
   {
     id: "relay",
     label: "Later",
-    title: "When Ana is offline",
-    body: "The relay holds the sealed message until her phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
-    screen: "/shots/inbox.webp",
+    title: "When Wind is offline",
+    body: "The relay holds the sealed message until Wind’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
+    screen: "/shots/inbox",
     card: {
       icon: LockSimpleIcon,
       title: "Waiting, sealed",
-      body: "Until Ana’s phone collects it.",
+      body: "Until Wind’s phone collects it.",
     },
     chip: { icon: ClockCountdownIcon, text: "Deleted once delivered" },
   },
@@ -113,12 +113,12 @@ const STAGES: Stage[] = [
 const SCREENS = [...new Set(STAGES.map((s) => s.screen))];
 
 const SCREEN_ALT: Record<string, string> = {
-  "/shots/conversation.webp":
-    "A hoppin conversation with Ana Ribeiro: her messages on the left, yours in blue on the right.",
-  "/shots/mesh.webp":
+  "/shots/conversation":
+    "A hoppin conversation with Wind: Wind’s messages on the left, yours in violet on the right.",
+  "/shots/mesh":
     "hoppin’s Bluetooth mesh screen, with Send over Bluetooth switched on and what to expect when you’re offline.",
-  "/shots/inbox.webp":
-    "hoppin’s chat list, with the conversation with Ana Ribeiro at the top.",
+  "/shots/inbox":
+    "hoppin’s chat list, with the conversation with Wind at the top.",
 };
 
 /* Each stage after the first gets 45vh of scrolling: a short swipe moves the
@@ -278,7 +278,7 @@ export default function Journey() {
                       transition={ease}
                       className="absolute inset-0"
                     >
-                      <Image src={glowFor(src)} alt="" width={168} height={217} unoptimized className="device-glow" />
+                      <ThemedGlow src={src} />
                     </motion.div>
                   ))}
                 </div>
@@ -294,14 +294,7 @@ export default function Journey() {
                         className="absolute inset-0"
                         aria-hidden={STAGES[active].screen !== src}
                       >
-                        <Image
-                          src={src}
-                          alt={SCREEN_ALT[src] ?? ""}
-                          fill
-                          priority={i === 0}
-                          sizes="(max-width: 1024px) 230px, 320px"
-                          className="object-cover object-top"
-                        />
+                        <ThemedShot src={src} alt={SCREEN_ALT[src] ?? ""} priority={i === 0} />
                       </motion.div>
                     ))}
                   </div>
@@ -381,10 +374,10 @@ function Notification() {
       <AppIcon file={96} size={38} alt="" className="h-[38px] w-[38px] shrink-0 rounded-[10px]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">Ana Ribeiro</p>
+          <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">Wind</p>
           <span className="shrink-0 text-[12px] text-faint">now</span>
         </div>
-        <p className="mt-0.5 text-[14px] leading-snug text-muted">On my way.</p>
+        <p className="mt-0.5 text-[14px] leading-snug text-muted">Thursday? Bring the stack trace 😄</p>
       </div>
     </div>
   );
