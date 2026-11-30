@@ -7,7 +7,7 @@
    the brand, but painted behind every section it read as generic AI gradient;
    here it only appears where the app itself shows it, in the screenshots and
    the icon. The page around them is a cool near-white (near-black in dark
-   mode), ink-coloured buttons, and one Sky blue accent.
+   mode), ink-coloured buttons, and one violet accent.
 
    Light is the base. The theme switch sets `data-theme` on <html> before the
    first paint (layout.tsx) and dark is opt-in; the media query below only
@@ -27,23 +27,28 @@
   --border: rgba(18, 18, 22, 0.08);
   --border-strong: rgba(18, 18, 22, 0.14);
 
-  /* The one accent: Sky. Links, active states, small marks. Never a
-     background wash. */
-  --accent: #2f6bdb;
-  --accent-soft: rgba(47, 107, 219, 0.1);
+  /* The one accent: a calm violet. Links, active states, small marks.
+     Never a background wash. */
+  --accent: #5a3fcf;
+  --accent-soft: rgba(90, 63, 207, 0.1);
+
+  /* The logo's rabbit, in its own colours (never the accent): the grey
+     gradient from docs/design/logo, dark on light, light on dark. */
+  --rabbit-top: #5a5a64;
+  --rabbit-bottom: #131318;
 
   /* Only for a warning the app itself would show (a changed security code). */
   --warn: #b25a06;
   --warn-soft: rgba(217, 119, 6, 0.12);
 
-  /* Primary buttons are ink, not Sky: that is what keeps the accent rare. */
+  /* Primary buttons are ink, not violet: that is what keeps the accent rare. */
   --ink: #121216;
   --on-ink: #ffffff;
 
-  /* Shadows carry a trace of the Sky blue instead of plain black. */
-  --shadow-card: 0 1px 2px rgba(16, 28, 58, 0.05),
-    0 14px 34px -16px rgba(26, 50, 110, 0.22);
-  --shadow-phone: 0 50px 90px -34px rgba(20, 36, 88, 0.42),
+  /* Shadows carry a trace of the violet instead of plain black. */
+  --shadow-card: 0 1px 2px rgba(26, 20, 60, 0.05),
+    0 14px 34px -16px rgba(40, 28, 110, 0.22);
+  --shadow-phone: 0 50px 90px -34px rgba(34, 24, 90, 0.42),
     0 18px 36px -24px rgba(18, 18, 22, 0.3);
   --glow-opacity: 0.32;
 
@@ -64,8 +69,10 @@
     --border: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.14);
 
-    --accent: #8db6ff;
-    --accent-soft: rgba(141, 182, 255, 0.12);
+    --accent: #ab9cff;
+    --accent-soft: rgba(171, 156, 255, 0.12);
+    --rabbit-top: #f6f6f8;
+    --rabbit-bottom: #a3a3ad;
 
     --warn: #f5b04a;
     --warn-soft: rgba(245, 176, 74, 0.14);
@@ -95,8 +102,10 @@
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
 
-  --accent: #8db6ff;
-  --accent-soft: rgba(141, 182, 255, 0.12);
+  --accent: #ab9cff;
+  --accent-soft: rgba(171, 156, 255, 0.12);
+  --rabbit-top: #f6f6f8;
+  --rabbit-bottom: #a3a3ad;
 
   --warn: #f5b04a;
   --warn-soft: rgba(245, 176, 74, 0.14);

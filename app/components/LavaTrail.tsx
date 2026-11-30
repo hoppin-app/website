@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 
    The mouse leaves blobs as it moves. They are drawn as metaballs, so blobs
    close together melt into one viscous line, and each one cools as it ages:
-   hot pink-orange when fresh, the Sky accent as it fades, a little
+   hot pink-orange when fresh, the violet accent as it fades, a little
    thinner and a few pixels lower as it sinks. Kept faint on purpose; it is
    texture, not a feature.
 
@@ -31,8 +31,8 @@ const GROW = 0.26; // seconds
 const SPREAD = 0.06; // seconds
 
 const COLORS = {
-  light: { hot: [1.0, 0.45, 0.32], cool: [0.25, 0.5, 0.95], alpha: 0.15 },
-  dark: { hot: [1.0, 0.5, 0.36], cool: [0.55, 0.71, 1.0], alpha: 0.2 },
+  light: { hot: [1.0, 0.45, 0.32], cool: [0.42, 0.3, 0.92], alpha: 0.15 },
+  dark: { hot: [1.0, 0.5, 0.36], cool: [0.55, 0.45, 1.0], alpha: 0.2 },
 };
 
 const VERTEX = `
