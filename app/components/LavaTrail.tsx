@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 
    The mouse leaves blobs as it moves. They are drawn as metaballs, so blobs
    close together melt into one viscous line, and each one cools as it ages:
-   hot pink-orange when fresh, the icon's violet as it fades, a little
+   hot pink-orange when fresh, the violet accent as it fades, a little
    thinner and a few pixels lower as it sinks. Kept faint on purpose; it is
    texture, not a feature.
 

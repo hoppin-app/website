@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { AppleLogoIcon, ArrowUpIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
+import { AppIcon } from "./AppIcon";
 import AppStoreLink from "./AppStoreLink";
 import { HopMark } from "./HopMark";
 
@@ -37,13 +37,7 @@ export default function SiteFooter() {
       <div className="footer-glass" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl flex-col px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
         <div className="flex items-center gap-3">
-          <Image
-            src="/app-icon-96.webp"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 rounded-[10px]"
-          />
+          <AppIcon file={96} size={36} alt="" className="h-9 w-9 rounded-[10px]" />
           <p className="font-mono text-[12.5px] tracking-[-0.01em] text-foreground/70">
             Free, for iPhone on iOS 18 or later
           </p>
