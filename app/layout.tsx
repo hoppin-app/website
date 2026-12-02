@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 
 const geist = Geist({
@@ -27,8 +26,18 @@ export const metadata: Metadata = {
   // always added first.
   icons: {
     icon: [
-      { url: "/icon.png", type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: light)" },
-      { url: "/icon-dark.png", type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: dark)" },
+      {
+        url: "/icon.png",
+        type: "image/png",
+        sizes: "512x512",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/icon-dark.png",
+        type: "image/png",
+        sizes: "512x512",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
@@ -59,6 +68,13 @@ export default function RootLayout({
       // The theme script below sets data-theme before React hydrates.
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("hoppin-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
           href="#main"
@@ -67,11 +83,6 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
-        {/* Light unless the visitor chose dark (ThemeToggle). Runs before the
-            first paint, so a dark visit never flashes light or the reverse. */}
-        <Script id="theme" strategy="beforeInteractive">
-          {`try{document.documentElement.dataset.theme=localStorage.getItem("hoppin-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}`}
-        </Script>
       </body>
     </html>
   );

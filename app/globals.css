@@ -46,9 +46,10 @@
   --on-ink: #ffffff;
 
   /* Shadows carry a trace of the violet instead of plain black. */
-  --shadow-card: 0 1px 2px rgba(26, 20, 60, 0.05),
-    0 14px 34px -16px rgba(40, 28, 110, 0.22);
-  --shadow-phone: 0 50px 90px -34px rgba(34, 24, 90, 0.42),
+  --shadow-card:
+    0 1px 2px rgba(26, 20, 60, 0.05), 0 14px 34px -16px rgba(40, 28, 110, 0.22);
+  --shadow-phone:
+    0 50px 90px -34px rgba(34, 24, 90, 0.42),
     0 18px 36px -24px rgba(18, 18, 22, 0.3);
   --glow-opacity: 0.32;
 
@@ -80,8 +81,8 @@
     --ink: #f2f2f5;
     --on-ink: #131318;
 
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4),
-      0 18px 40px -18px rgba(0, 0, 0, 0.7);
+    --shadow-card:
+      0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -18px rgba(0, 0, 0, 0.7);
     --shadow-phone: 0 50px 100px -30px rgba(0, 0, 0, 0.8);
     --glow-opacity: 0.42;
 
@@ -113,8 +114,8 @@
   --ink: #f2f2f5;
   --on-ink: #131318;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4),
-    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -18px rgba(0, 0, 0, 0.7);
   --shadow-phone: 0 50px 100px -30px rgba(0, 0, 0, 0.8);
   --glow-opacity: 0.42;
 
@@ -600,7 +601,7 @@ body {
 
 .nav-pill {
   --nav-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  height: 64px;
+  height: 59px;
   max-width: 72rem;
   margin-top: 0;
   padding: 0 0.5rem;
@@ -632,7 +633,7 @@ body {
 .nav-pill[data-floating="true"] {
   height: 44.75px;
   max-width: 306.5px;
-  margin-top: 0.75rem;
+  margin-top: calc(0.75rem - 5px);
   padding: 0 0.25rem 0 1rem;
   background: var(--nav-bg);
   border-color: var(--border);
@@ -700,7 +701,11 @@ body {
    through gradually. Where the footer is not underneath (short screens),
    the page colour sits behind and the fade is invisible. */
 .fade-into-footer {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 160px),
+    transparent
+  );
   mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
 }
 
@@ -721,7 +726,11 @@ body {
   --lava-4: #72abf7;
   --lava-5: #76d9d1;
   --lava-alpha: 0.6;
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.18));
+  --glass-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.18)
+  );
   --glass-sheen: rgba(255, 255, 255, 0.45);
 }
 
@@ -734,7 +743,11 @@ body {
     --lava-4: #1473f2;
     --lava-5: #1abfb3;
     --lava-alpha: 0.32;
-    --glass-bg: linear-gradient(180deg, rgba(24, 20, 40, 0.3), rgba(10, 8, 23, 0.45));
+    --glass-bg: linear-gradient(
+      180deg,
+      rgba(24, 20, 40, 0.3),
+      rgba(10, 8, 23, 0.45)
+    );
     --glass-sheen: rgba(255, 255, 255, 0.06);
   }
 }
@@ -747,7 +760,11 @@ body {
   --lava-4: #1473f2;
   --lava-5: #1abfb3;
   --lava-alpha: 0.32;
-  --glass-bg: linear-gradient(180deg, rgba(24, 20, 40, 0.3), rgba(10, 8, 23, 0.45));
+  --glass-bg: linear-gradient(
+    180deg,
+    rgba(24, 20, 40, 0.3),
+    rgba(10, 8, 23, 0.45)
+  );
   --glass-sheen: rgba(255, 255, 255, 0.06);
 }
 
@@ -781,22 +798,97 @@ body {
   z-index: -2;
   border-radius: 50%;
   opacity: var(--lava-alpha);
-  background: radial-gradient(closest-side, var(--c) 0%, var(--c) 35%, transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    var(--c) 0%,
+    var(--c) 35%,
+    transparent 100%
+  );
   will-change: transform;
   animation: var(--anim) ease-in-out infinite alternate;
 }
 
-.lava-blob:nth-child(1) { --c: var(--lava-1); width: 70vmax; height: 70vmax; left: -20%; top: -40%; --anim: lava-a 34s; }
-.lava-blob:nth-child(2) { --c: var(--lava-2); width: 55vmax; height: 55vmax; left: 45%; top: -30%; --anim: lava-b 27s; }
-.lava-blob:nth-child(3) { --c: var(--lava-3); width: 45vmax; height: 45vmax; left: 20%; top: 35%; --anim: lava-c 41s; }
-.lava-blob:nth-child(4) { --c: var(--lava-4); width: 60vmax; height: 60vmax; left: 60%; top: 20%; --anim: lava-d 30s; }
-.lava-blob:nth-child(5) { --c: var(--lava-5); width: 40vmax; height: 40vmax; left: -5%; top: 45%; --anim: lava-e 23s; }
+.lava-blob:nth-child(1) {
+  --c: var(--lava-1);
+  width: 70vmax;
+  height: 70vmax;
+  left: -20%;
+  top: -40%;
+  --anim: lava-a 34s;
+}
+.lava-blob:nth-child(2) {
+  --c: var(--lava-2);
+  width: 55vmax;
+  height: 55vmax;
+  left: 45%;
+  top: -30%;
+  --anim: lava-b 27s;
+}
+.lava-blob:nth-child(3) {
+  --c: var(--lava-3);
+  width: 45vmax;
+  height: 45vmax;
+  left: 20%;
+  top: 35%;
+  --anim: lava-c 41s;
+}
+.lava-blob:nth-child(4) {
+  --c: var(--lava-4);
+  width: 60vmax;
+  height: 60vmax;
+  left: 60%;
+  top: 20%;
+  --anim: lava-d 30s;
+}
+.lava-blob:nth-child(5) {
+  --c: var(--lava-5);
+  width: 40vmax;
+  height: 40vmax;
+  left: -5%;
+  top: 45%;
+  --anim: lava-e 23s;
+}
 
-@keyframes lava-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(25%, 18%) scale(1.12); } }
-@keyframes lava-b { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-30%, 22%) scale(0.92); } }
-@keyframes lava-c { from { transform: translate(0, 0) scale(0.95); } to { transform: translate(28%, -26%) scale(1.1); } }
-@keyframes lava-d { from { transform: translate(0, 0) scale(1); } to { transform: translate(-22%, -20%) scale(1.1); } }
-@keyframes lava-e { from { transform: translate(0, 0) scale(1.08); } to { transform: translate(30%, -15%) scale(0.94); } }
+@keyframes lava-a {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(25%, 18%) scale(1.12);
+  }
+}
+@keyframes lava-b {
+  from {
+    transform: translate(0, 0) scale(1.05);
+  }
+  to {
+    transform: translate(-30%, 22%) scale(0.92);
+  }
+}
+@keyframes lava-c {
+  from {
+    transform: translate(0, 0) scale(0.95);
+  }
+  to {
+    transform: translate(28%, -26%) scale(1.1);
+  }
+}
+@keyframes lava-d {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-22%, -20%) scale(1.1);
+  }
+}
+@keyframes lava-e {
+  from {
+    transform: translate(0, 0) scale(1.08);
+  }
+  to {
+    transform: translate(30%, -15%) scale(0.94);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .lava-blob {
