@@ -213,7 +213,7 @@ export function SecurityChapter() {
                     )}
                   </button>
                   <button type="button" onClick={open} disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
-                    Open it on Ana’s phone
+                    Open it on Wind’s phone
                   </button>
                 </div>
 
@@ -291,7 +291,7 @@ function Outcome({ result, opened }: { result: Result; opened: string }) {
           <motion.div key="opened" {...motionProps} className="rounded-2xl bg-accent-soft p-3.5">
             <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-accent">
               <CheckCircleIcon weight="fill" className="h-4 w-4" />
-              Opened on Ana’s phone
+              Opened on Wind’s phone
             </p>
             <p className="mt-2 inline-block max-w-full break-words rounded-[16px] rounded-bl-md bg-surface px-3 py-1.5 text-[14px]">
               {opened || "(an empty message)"}

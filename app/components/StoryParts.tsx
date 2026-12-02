@@ -45,9 +45,42 @@ export function usePrefersReducedMotion() {
   );
 }
 
+type Theme = "light" | "dark";
+
+/** A screenshot's file for a theme: "/shots/inbox" → /shots/inbox-light.webp
+    (the phone in light mode) or /shots/inbox-dark.webp. */
+function shotFile(screen: string, theme: Theme) {
+  return `${screen}-${theme}.webp`;
+}
+
 /** The pre-blurred glow that goes behind a screenshot (scripts/make-glows.py). */
-export function glowFor(screen: string) {
-  return screen.replace("/shots/", "/shots/glow-");
+function glowFile(screen: string, theme: Theme) {
+  return shotFile(screen.replace("/shots/", "/shots/glow-"), theme);
+}
+
+/**
+ * A screenshot in the site's theme: the phone in light mode on the light site,
+ * in dark mode on the dark one. Both are in the page and CSS hides the other
+ * (.theme-light-only / .theme-dark-only), as with AppIcon.
+ */
+export function ThemedShot({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+  const props = { fill: true, priority, sizes: "(max-width: 1024px) 230px, 320px" };
+  return (
+    <>
+      <Image src={shotFile(src, "light")} {...props} alt={alt} className="object-cover object-top theme-light-only" />
+      <Image src={shotFile(src, "dark")} {...props} alt={alt} className="object-cover object-top theme-dark-only" />
+    </>
+  );
+}
+
+/** The glow behind a screenshot, from the capture that matches the theme. */
+export function ThemedGlow({ src }: { src: string }) {
+  return (
+    <>
+      <Image src={glowFile(src, "light")} alt="" width={168} height={217} unoptimized className="device-glow theme-light-only" />
+      <Image src={glowFile(src, "dark")} alt="" width={168} height={217} unoptimized className="device-glow theme-dark-only" />
+    </>
+  );
 }
 
 export function useStoryMotion() {
@@ -86,6 +119,7 @@ export function Chip({ icon: IconComponent, text }: StoryChip) {
 }
 
 export type PhoneStage = {
+  /** A screenshot without its theme and extension, like "/shots/inbox". */
   screen: string;
   card?: StoryCard;
   chip?: StoryChip;
@@ -126,7 +160,7 @@ export function PhoneVisual({
             transition={ease}
             className="absolute inset-0"
           >
-            <Image src={glowFor(src)} alt="" width={168} height={217} unoptimized className="device-glow" />
+            <ThemedGlow src={src} />
           </motion.div>
         ))}
       </div>
@@ -142,13 +176,7 @@ export function PhoneVisual({
               className="absolute inset-0"
               aria-hidden={current !== src}
             >
-              <Image
-                src={src}
-                alt={alts[src] ?? ""}
-                fill
-                sizes="(max-width: 1024px) 230px, 320px"
-                className="object-cover object-top"
-              />
+              <ThemedShot src={src} alt={alts[src] ?? ""} />
             </motion.div>
           ))}
         </div>

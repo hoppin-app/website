@@ -7,7 +7,7 @@
    the brand, but painted behind every section it read as generic AI gradient;
    here it only appears where the app itself shows it, in the screenshots and
    the icon. The page around them is a cool near-white (near-black in dark
-   mode), ink-coloured buttons, and one violet accent taken from the icon.
+   mode), ink-coloured buttons, and one violet accent.
 
    Light is the base. The theme switch sets `data-theme` on <html> before the
    first paint (layout.tsx) and dark is opt-in; the media query below only
@@ -27,10 +27,15 @@
   --border: rgba(18, 18, 22, 0.08);
   --border-strong: rgba(18, 18, 22, 0.14);
 
-  /* The one accent: the icon's violet, calmed down. Links, active states,
-     small marks. Never a background wash. */
+  /* The one accent: a calm violet. Links, active states, small marks.
+     Never a background wash. */
   --accent: #5a3fcf;
   --accent-soft: rgba(90, 63, 207, 0.1);
+
+  /* The logo's rabbit, in its own colours (never the accent): the grey
+     gradient from docs/design/logo, dark on light, light on dark. */
+  --rabbit-top: #5a5a64;
+  --rabbit-bottom: #131318;
 
   /* Only for a warning the app itself would show (a changed security code). */
   --warn: #b25a06;
@@ -66,6 +71,8 @@
 
     --accent: #ab9cff;
     --accent-soft: rgba(171, 156, 255, 0.12);
+    --rabbit-top: #f6f6f8;
+    --rabbit-bottom: #a3a3ad;
 
     --warn: #f5b04a;
     --warn-soft: rgba(245, 176, 74, 0.14);
@@ -97,6 +104,8 @@
 
   --accent: #ab9cff;
   --accent-soft: rgba(171, 156, 255, 0.12);
+  --rabbit-top: #f6f6f8;
+  --rabbit-bottom: #a3a3ad;
 
   --warn: #f5b04a;
   --warn-soft: rgba(245, 176, 74, 0.14);
@@ -110,6 +119,24 @@
   --glow-opacity: 0.42;
 
   --nav-bg: rgba(19, 19, 24, 0.72);
+}
+
+/* A light/dark pair of images (AppIcon): show the copy that matches the
+   theme, decided exactly as the tokens above are. The hidden copy is
+   display:none, so screen readers skip it too. */
+:root[data-theme="light"] .theme-dark-only,
+:root[data-theme="dark"] .theme-light-only {
+  display: none;
+}
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-dark-only {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-light-only {
+    display: none;
+  }
 }
 
 @theme inline {

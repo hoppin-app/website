@@ -54,7 +54,7 @@ export default function Nav() {
             onClick={toTop}
             className="flex shrink-0 items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]"
           >
-            <HopMark className="h-[19px] w-[19px] text-accent" />
+            <HopMark className="h-[19px] w-[19px]" />
             hoppin
           </Link>
 

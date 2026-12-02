@@ -13,6 +13,9 @@ canvas with three standard deviations of transparent room on every side.
 
     python3 website/scripts/make-glows.py        # needs Pillow and numpy
 
+Each screenshot has a light-mode and a dark-mode capture (<name>-light.webp
+and <name>-dark.webp, from scripts/make-shots.py), and each gets its own glow.
+
 Prints the box to paste into `.device-glow` in app/globals.css; rerun it
 whenever a screenshot in public/shots/ changes.
 """
@@ -24,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageEnhance
 
 SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
-NAMES = ["conversation", "mesh", "inbox"]
+NAMES = [f"{name}{suffix}" for name in ["conversation", "mesh", "inbox"] for suffix in ["-light", "-dark"]]
 
 # Geometry in phone widths (W). The phone is 644 x 1400.
 ASPECT = 1400 / 644                 # H in W

@@ -20,6 +20,18 @@ export const metadata: Metadata = {
   title: "hoppin · Encrypted messages that find a way",
   description:
     "hoppin is an end-to-end encrypted messenger for iPhone. Messages go straight across your Wi-Fi, directly across the internet, over Bluetooth when there's no signal, or through a relay that only ever holds them sealed.",
+  // The tab icon follows the browser's light or dark mode, so the icons are
+  // listed here rather than left to file conventions. Once `icons` is set,
+  // Next ignores app/icon.* and app/apple-icon.*, so the home-screen icon is
+  // listed too (still served from app/apple-icon.png); app/favicon.ico is
+  // always added first.
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: light)" },
+      { url: "/icon-dark.png", type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: dark)" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+  },
   openGraph: {
     title: "hoppin · Encrypted messages that find a way",
     description:
