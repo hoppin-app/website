@@ -42,7 +42,7 @@ export default function Home() {
       <main id="main" className="fade-into-footer relative z-10 flex-1 bg-background [clip-path:inset(0)]">
         <LavaTrail />
 
-        <div id="journey">
+        <div id="journey" className="pointer-events-none">
           <Journey />
         </div>
 

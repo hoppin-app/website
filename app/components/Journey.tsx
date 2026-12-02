@@ -22,7 +22,14 @@ import {
 } from "@phosphor-icons/react";
 import { AppIcon } from "./AppIcon";
 import AppStoreLink from "./AppStoreLink";
-import { Chip, StatusCard, ThemedGlow, ThemedShot, useIsDesktop, usePrefersReducedMotion } from "./StoryParts";
+import {
+  Chip,
+  StatusCard,
+  ThemedGlow,
+  ThemedShot,
+  useIsDesktop,
+  usePrefersReducedMotion,
+} from "./StoryParts";
 
 /* ==========================================================================
    The journey of one message
@@ -147,13 +154,20 @@ export default function Journey() {
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     // On phones the scene isn't pinned yet while the hero is on screen
     // (progress sits at 0): show the arriving message there, not stage 1.
-    const next = !isDesktop && p <= 0 ? 0 : first + Math.min(count - 1, Math.floor(p * count));
+    const next =
+      !isDesktop && p <= 0
+        ? 0
+        : first + Math.min(count - 1, Math.floor(p * count));
     if (next !== active) setActive(next);
   });
 
   // On desktop the phone settles back a touch as the story starts, and drifts
   // slowly while it plays, so the pinned frame never looks frozen.
-  const phoneScale = useTransform(scrollYProgress, [0, 1 / STAGES.length], [1, 0.95]);
+  const phoneScale = useTransform(
+    scrollYProgress,
+    [0, 1 / STAGES.length],
+    [1, 0.95],
+  );
   const phoneY = useTransform(scrollYProgress, [0, 1], [0, -18]);
   // The stage bar belongs to the pinned scene: gone before the scene scrolls
   // away, so it never rides up the screen with the next chapter.
@@ -164,19 +178,22 @@ export default function Journey() {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - window.innerHeight;
-    const target = top + ((Math.max(index, first) - first + 0.5) / count) * travel;
+    const target =
+      top + ((Math.max(index, first) - first + 0.5) / count) * travel;
     window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
   };
 
   const heroCopy = (focusable: boolean) => (
     <>
-      <h1 className="t-display mx-auto max-w-[12ch] text-balance lg:mx-0">{STAGES[0].title}</h1>
+      <h1 className="t-display mx-auto max-w-[12ch] text-balance lg:mx-0">
+        {STAGES[0].title}
+      </h1>
       <p className="t-lead mx-auto mt-4 max-w-[38ch] text-pretty sm:mt-5 lg:mx-0">
         {STAGES[0].body}
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
         <AppStoreLink className="btn btn-ink" tabIndex={focusable ? 0 : -1}>
-          <AppleLogoIcon weight="fill" className="h-[18px] w-[18px]" />
+          <AppleLogoIcon weight="fill" className="h-4.5 w-4.5" />
           Get hoppin
         </AppStoreLink>
         <button
@@ -200,7 +217,10 @@ export default function Journey() {
     : { type: "spring", stiffness: 240, damping: 26, mass: 0.9 };
 
   return (
-    <section aria-label="How a hoppin message travels" className="relative">
+    <section
+      aria-label="How a hoppin message travels"
+      className="pointer-events-none relative"
+    >
       {/* Without JavaScript nothing scrolls the story, so don’t leave a tall
           empty track: collapse it to the hero. */}
       <noscript>
@@ -208,7 +228,9 @@ export default function Journey() {
       </noscript>
 
       {/* Phones: an ordinary hero that scrolls away before the scene pins. */}
-      <div className="px-5 pb-4 pt-28 text-center sm:px-8 lg:hidden">{heroCopy(!isDesktop)}</div>
+      <div className="pointer-events-auto px-5 pb-4 pt-28 text-center sm:px-8 lg:hidden">
+        {heroCopy(!isDesktop)}
+      </div>
 
       <div
         id="journey-track"
@@ -227,7 +249,7 @@ export default function Journey() {
 
         {/* svh, not dvh: dvh follows Safari's toolbar as it shrinks on scroll,
             and the phone (sized from this box) resized with every frame. */}
-        <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
+        <div className="sticky top-0 flex h-svh z-[-1] pointer-events-auto flex-col overflow-hidden">
           <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-rows-[minmax(0,1fr)_auto] items-center gap-5 px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-1 lg:gap-12 lg:pb-20 lg:pt-16">
             {/* ---------------- Copy: every stage stacked in one cell ------- */}
             <div className="order-2 grid text-center lg:order-1 lg:text-left">
@@ -237,7 +259,10 @@ export default function Journey() {
                   <motion.div
                     key={stage.id}
                     initial={false}
-                    animate={{ opacity: on ? 1 : 0, y: on ? 0 : i < active ? -14 : 18 }}
+                    animate={{
+                      opacity: on ? 1 : 0,
+                      y: on ? 0 : i < active ? -14 : 18,
+                    }}
                     transition={ease}
                     className={`col-start-1 row-start-1 self-center ${i === 0 ? "hidden lg:block" : ""} ${
                       on ? "" : "pointer-events-none"
@@ -247,10 +272,10 @@ export default function Journey() {
                       heroCopy(isDesktop && on)
                     ) : (
                       <>
-                        <h2 className="t-title mx-auto max-w-[14ch] text-balance max-lg:!text-[1.85rem] lg:mx-0">
+                        <h2 className="t-title mx-auto max-w-[14ch] text-balance max-lg:text-[1.85rem]! lg:mx-0">
                           {stage.title}
                         </h2>
-                        <p className="t-lead mx-auto mt-3 max-w-[38ch] text-pretty max-lg:!text-[15.5px] sm:mt-5 lg:mx-0">
+                        <p className="t-lead mx-auto mt-3 max-w-[38ch] text-pretty max-lg:text-[15.5px]! sm:mt-5 lg:mx-0">
                           {stage.body}
                         </p>
                       </>
@@ -265,16 +290,25 @@ export default function Journey() {
               {/* Desktop only: on phones a scroll-linked scale reads as the
                   phone shrinking and twitching under your thumb. */}
               <motion.div
-                style={reduce || !isDesktop ? undefined : { scale: phoneScale, y: phoneY }}
+                style={
+                  reduce || !isDesktop
+                    ? undefined
+                    : { scale: phoneScale, y: phoneY }
+                }
                 className="device-frame"
               >
                 {/* Halo: each screen blurred behind the phone, crossfaded. */}
-                <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 -z-10"
+                >
                   {SCREENS.map((src) => (
                     <motion.div
                       key={src}
                       initial={false}
-                      animate={{ opacity: STAGES[active].screen === src ? 1 : 0 }}
+                      animate={{
+                        opacity: STAGES[active].screen === src ? 1 : 0,
+                      }}
                       transition={ease}
                       className="absolute inset-0"
                     >
@@ -289,12 +323,18 @@ export default function Journey() {
                       <motion.div
                         key={src}
                         initial={false}
-                        animate={{ opacity: STAGES[active].screen === src ? 1 : 0 }}
+                        animate={{
+                          opacity: STAGES[active].screen === src ? 1 : 0,
+                        }}
                         transition={ease}
                         className="absolute inset-0"
                         aria-hidden={STAGES[active].screen !== src}
                       >
-                        <ThemedShot src={src} alt={SCREEN_ALT[src] ?? ""} priority={i === 0} />
+                        <ThemedShot
+                          src={src}
+                          alt={SCREEN_ALT[src] ?? ""}
+                          priority={i === 0}
+                        />
                       </motion.div>
                     ))}
                   </div>
@@ -310,7 +350,7 @@ export default function Journey() {
                     scale: active === 0 ? 1 : 0.97,
                   }}
                   transition={spring}
-                  className="absolute right-[-30%] top-[6%] w-[215px] lg:right-[-20%] lg:top-[9%] lg:w-[260px]"
+                  className="absolute right-[-30%] top-[6%] w-53.75 lg:right-[-20%] lg:top-[9%] lg:w-65"
                 >
                   <Notification />
                 </motion.div>
@@ -327,7 +367,7 @@ export default function Journey() {
                         scale: i === active ? 1 : 0.96,
                       }}
                       transition={spring}
-                      className="absolute left-[-30%] top-[46%] w-[200px] lg:left-[-38%] lg:top-[48%] lg:w-[250px]"
+                      className="absolute left-[-30%] top-[46%] w-50 lg:left-[-38%] lg:top-[48%] lg:w-62.5"
                     >
                       <StatusCard {...stage.card} />
                     </motion.div>
@@ -344,7 +384,11 @@ export default function Journey() {
                         opacity: i === active ? 1 : 0,
                         x: i === active ? 0 : i < active ? 14 : 30,
                       }}
-                      transition={reduce ? spring : { ...spring, delay: i === active ? 0.08 : 0 }}
+                      transition={
+                        reduce
+                          ? spring
+                          : { ...spring, delay: i === active ? 0.08 : 0 }
+                      }
                       className="absolute bottom-[15%] right-[-16%] lg:bottom-[18%] lg:right-[-18%]"
                     >
                       <Chip {...stage.chip} />
@@ -356,7 +400,11 @@ export default function Journey() {
           </div>
 
           <motion.div style={reduce ? undefined : { opacity: barOpacity }}>
-            <StageBar active={active} onSelect={scrollToStage} transition={spring} />
+            <StageBar
+              active={active}
+              onSelect={scrollToStage}
+              transition={spring}
+            />
           </motion.div>
         </div>
       </div>
@@ -371,13 +419,22 @@ export default function Journey() {
 function Notification() {
   return (
     <div className="card flex items-start gap-3 rounded-[1.4rem] p-3.5">
-      <AppIcon file={96} size={38} alt="" className="h-[38px] w-[38px] shrink-0 rounded-[10px]" />
+      <AppIcon
+        file={96}
+        size={38}
+        alt=""
+        className="h-9.5 w-9.5 shrink-0 rounded-[10px]"
+      />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">Wind</p>
+          <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">
+            Wind
+          </p>
           <span className="shrink-0 text-[12px] text-faint">now</span>
         </div>
-        <p className="mt-0.5 text-[14px] leading-snug text-muted">Thursday? Bring the stack trace 😄</p>
+        <p className="mt-0.5 text-[14px] leading-snug text-muted">
+          Thursday? Bring the stack trace 😄
+        </p>
       </div>
     </div>
   );
@@ -406,7 +463,9 @@ function StageBar({
                 onClick={() => onSelect(i)}
                 aria-current={i === active ? "step" : undefined}
                 className={`relative cursor-pointer rounded-full px-3 py-2 text-[12.5px] font-medium tracking-[-0.01em] transition-colors duration-300 sm:px-4 sm:text-[13px] ${
-                  i === active ? "text-on-ink" : "text-muted hover:text-foreground"
+                  i === active
+                    ? "text-on-ink"
+                    : "text-muted hover:text-foreground"
                 }`}
               >
                 {i === active && (
