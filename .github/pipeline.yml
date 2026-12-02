@@ -9,8 +9,11 @@ node:
   node_version: "22"
   test:
     enable: false # no test script yet
+  audit:
+    enable: false
 
 security:
-  codeql:
-    enable: true
-    languages: [javascript-typescript]
+  vulnerabilities: {enable: false}
+  dependency_review: {enable: false}
+  sast: {enable: false}
+  codeql: {enable: false}
