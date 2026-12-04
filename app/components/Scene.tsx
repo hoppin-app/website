@@ -48,7 +48,10 @@ export default function Scene({
   const isDesktop = useIsDesktop();
   const count = stages.length;
 
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     const next = Math.min(count - 1, Math.max(0, Math.floor(p * count)));
@@ -91,15 +94,19 @@ export default function Scene({
   );
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="pointer-events-none relative"
+    >
       <div
         ref={track}
         data-scene-track
         className="relative"
         style={{ height: `calc(100svh + ${(count - 1) * STAGE_VH}vh)` }}
       >
-        {/* svh: a box that follows Safari's shrinking toolbar resizes every frame. */}
-        <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
+        {/* z-[-1]: Safari skips it when colouring its bars (it kept stale colours). */}
+        <div className="sticky top-0 flex h-svh z-[-1] pointer-events-auto flex-col overflow-hidden">
           <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-6 px-5 pb-10 pt-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-1 lg:gap-12 lg:py-16">
             {/* ---------------- Copy: first on phones too, so the title leads ---------------- */}
             <div className="text-center lg:text-left">
@@ -114,17 +121,22 @@ export default function Scene({
                     <motion.div
                       key={stage.title}
                       initial={false}
-                      animate={{ opacity: on ? 1 : 0, y: on ? 0 : i < active ? -14 : 18 }}
+                      animate={{
+                        opacity: on ? 1 : 0,
+                        y: on ? 0 : i < active ? -14 : 18,
+                      }}
                       transition={ease}
                       className={`col-start-1 row-start-1 ${on ? "" : "pointer-events-none"}`}
                     >
-                      <h3 className="t-title mx-auto max-w-[15ch] text-balance max-lg:!text-[1.85rem] lg:mx-0">
+                      <h3 className="t-title mx-auto max-w-[15ch] text-balance max-lg:text-[1.85rem]! lg:mx-0">
                         {stage.title}
                       </h3>
-                      <p className="t-lead mx-auto mt-3 max-w-[40ch] text-pretty max-lg:!text-[15.5px] sm:mt-5 lg:mx-0">
+                      <p className="t-lead mx-auto mt-3 max-w-[40ch] text-pretty max-lg:text-[15.5px]! sm:mt-5 lg:mx-0">
                         {stage.body}
                       </p>
-                      {stage.link && <StageLink {...stage.link} focusable={on} />}
+                      {stage.link && (
+                        <StageLink {...stage.link} focusable={on} />
+                      )}
                     </motion.div>
                   );
                 })}
@@ -151,11 +163,26 @@ export default function Scene({
 }
 
 /** One bar of the chapter's progress, filling as its stage is scrolled through. */
-function Segment({ progress, index, count }: { progress: MotionValue<number>; index: number; count: number }) {
-  const fill = useTransform(progress, [index / count, (index + 1) / count], [0, 1]);
+function Segment({
+  progress,
+  index,
+  count,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+  count: number;
+}) {
+  const fill = useTransform(
+    progress,
+    [index / count, (index + 1) / count],
+    [0, 1],
+  );
   return (
-    <span className="relative block h-[3px] w-7 overflow-hidden rounded-full bg-hairline-strong transition-[width] duration-300 group-hover:w-9 sm:w-9 sm:group-hover:w-11">
-      <motion.span style={{ scaleX: fill }} className="absolute inset-0 origin-left rounded-full bg-accent" />
+    <span className="relative block h-0.75 w-7 overflow-hidden rounded-full bg-hairline-strong transition-[width] duration-300 group-hover:w-9 sm:w-9 sm:group-hover:w-11">
+      <motion.span
+        style={{ scaleX: fill }}
+        className="absolute inset-0 origin-left rounded-full bg-accent"
+      />
     </span>
   );
 }
@@ -180,7 +207,13 @@ function StageLink({
     </>
   );
   return external ? (
-    <a href={href} target="_blank" rel="noreferrer noopener" tabIndex={focusable ? 0 : -1} className={className}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      tabIndex={focusable ? 0 : -1}
+      className={className}
+    >
       {content}
     </a>
   ) : (

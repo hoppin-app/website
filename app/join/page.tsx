@@ -59,7 +59,7 @@ export default function JoinPage() {
                 size={88}
                 alt="The hoppin app icon"
                 priority
-                className="mx-auto h-[88px] w-[88px] rounded-[21px] shadow-[var(--shadow-phone)]"
+                className="mx-auto h-22 w-22 rounded-[21px] shadow-(--shadow-phone)"
               />
             </Reveal>
 
@@ -79,11 +79,11 @@ export default function JoinPage() {
             <Reveal delay={180}>
               <div className="mt-9 flex flex-col items-center justify-center gap-2 sm:flex-row">
                 <AppStoreLink className="btn btn-ink">
-                  <AppleLogoIcon weight="fill" className="h-[18px] w-[18px]" />
+                  <AppleLogoIcon weight="fill" className="h-4.5 w-4.5" />
                   Coming soon to the App Store
                 </AppStoreLink>
                 <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className="btn btn-quiet">
-                  <GithubLogoIcon className="h-[18px] w-[18px]" />
+                  <GithubLogoIcon className="h-4.5 w-4.5" />
                   Read the source
                 </a>
               </div>

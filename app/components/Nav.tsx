@@ -43,7 +43,7 @@ export default function Nav() {
     <>
       <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 h-10 w-full" />
 
-      <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-5">
+      <header className="fixed inset-x-0 top-1.25 z-50 px-3 sm:px-5">
         <nav
           aria-label="Main"
           data-floating={floating}
@@ -54,7 +54,7 @@ export default function Nav() {
             onClick={toTop}
             className="flex shrink-0 items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]"
           >
-            <HopMark className="h-[19px] w-[19px]" />
+            <HopMark className="h-4.75 w-4.75" />
             hoppin
           </Link>
 

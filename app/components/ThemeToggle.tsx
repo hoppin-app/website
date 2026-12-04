@@ -15,15 +15,20 @@ type Theme = "light" | "dark";
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
   return () => observer.disconnect();
 }
 
-const readTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+const readTheme = (): Theme =>
+  document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 
 const LOOKS = {
   /** A button of its own, floating over the page. */
-  floating: "h-10 w-10 border border-hairline bg-[var(--nav-bg)] backdrop-blur-xl hover:text-accent",
+  floating:
+    "h-10 w-10 border border-hairline bg-[var(--nav-bg)] backdrop-blur-xl hover:text-accent",
   /** Inside a bar that already has a background. */
   plain: "h-9 w-9 hover:bg-surface-sunken",
 };
@@ -35,7 +40,11 @@ export default function ThemeToggle({
   className?: string;
   look?: keyof typeof LOOKS;
 }) {
-  const theme = useSyncExternalStore(subscribe, readTheme, (): Theme => "light");
+  const theme = useSyncExternalStore(
+    subscribe,
+    readTheme,
+    (): Theme => "light",
+  );
   const reduce = usePrefersReducedMotion();
   const next: Theme = theme === "dark" ? "light" : "dark";
 
@@ -52,7 +61,9 @@ export default function ThemeToggle({
     <button
       type="button"
       onClick={toggle}
-      aria-label={next === "dark" ? "Switch to dark mode" : "Switch to light mode"}
+      aria-label={
+        next === "dark" ? "Switch to dark mode" : "Switch to light mode"
+      }
       title={next === "dark" ? "Dark mode" : "Light mode"}
       className={`flex cursor-pointer items-center justify-center rounded-full text-foreground transition-colors duration-200 ${LOOKS[look]} ${className}`}
     >
@@ -66,9 +77,9 @@ export default function ThemeToggle({
           className="flex"
         >
           {theme === "dark" ? (
-            <MoonIcon weight="bold" className="h-[18px] w-[18px]" />
+            <MoonIcon weight="bold" className="h-4.5 w-4.5" />
           ) : (
-            <SunIcon weight="bold" className="h-[18px] w-[18px]" />
+            <SunIcon weight="bold" className="h-4.5 w-4.5" />
           )}
         </motion.span>
       </AnimatePresence>
