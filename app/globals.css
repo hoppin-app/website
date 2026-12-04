@@ -303,6 +303,52 @@ body {
 }
 
 /* ==========================================================================
+   Toast: one short line at the bottom centre ("Get the app" while the App
+   Store listing is not live, AppStoreLink.tsx). The same frosted pill as the
+   floating top bar; fades and rises in, on the site's one easing.
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: calc(100vw - 2rem);
+  width: max-content;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0.75rem);
+  transition:
+    opacity 0.3s var(--ease-out-soft),
+    transform 0.45s var(--ease-out-soft);
+}
+
+.toast[data-show="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast[data-show="true"] {
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s linear;
+  }
+}
+
+/* ==========================================================================
    Surfaces
    A card is used only where lifting something off the page means something.
    ========================================================================== */
