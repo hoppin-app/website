@@ -3,22 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppleLogoIcon } from "@phosphor-icons/react";
 import AppStoreLink from "./AppStoreLink";
 import { HopMark } from "./HopMark";
 import ThemeToggle from "./ThemeToggle";
 
-/**
- * The top bar, Flighty-style: at the top of the page it is a full-width,
- * transparent row; the moment you scroll it shrinks into a floating frosted
- * pill, and back again at the top. Three things only: the name, the theme
- * switch and the way to get the app. Chapter navigation on the home page is
- * the timeline on the right.
- *
- * "Scrolled" comes from an IntersectionObserver on a marker at the top of the
- * document, so the state flips once each way with no scroll listener. The bar
- * is fixed, so nothing below it moves when it changes shape.
- */
+
 export default function Nav() {
   const marker = useRef<HTMLDivElement>(null);
   const [floating, setFloating] = useState(false);
@@ -60,10 +49,7 @@ export default function Nav() {
 
           <div className="flex items-center gap-1.5">
             <ThemeToggle look="plain" />
-            <AppStoreLink className="btn btn-ink nav-cta shrink-0">
-              <AppleLogoIcon weight="fill" className="h-4 w-4" />
-              Get the app
-            </AppStoreLink>
+            <AppStoreLink className="btn btn-ink nav-cta shrink-0"/>
           </div>
         </nav>
       </header>
