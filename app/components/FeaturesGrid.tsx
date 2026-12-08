@@ -89,9 +89,9 @@ function Tile({
 }) {
   return (
     <div
-      className={`card flex w-[82vw] max-w-[340px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] md:w-auto md:max-w-none md:rounded-[1.75rem] ${className}`}
+      className={`card flex w-[82vw] max-w-85 shrink-0 snap-start flex-col overflow-hidden rounded-3xl md:w-auto md:max-w-none md:rounded-[1.75rem] ${className}`}
     >
-      <div className="flex min-h-[176px] flex-1 items-center justify-center px-5 pt-6 sm:px-8 md:min-h-[210px] md:pt-8">
+      <div className="flex min-h-44 flex-1 items-center justify-center px-5 pt-6 sm:px-8 md:min-h-52.5 md:pt-8">
         {children}
       </div>
       <div className="px-5 pb-6 pt-5 sm:px-8 md:pb-8 md:pt-6">
@@ -116,7 +116,7 @@ function SignUp() {
       initial="waiting"
       whileInView="arrived"
       viewport={{ once: true, amount: 0.7 }}
-      className="flex w-full max-w-[420px] flex-col items-start gap-4 md:gap-5"
+      className="flex w-full max-w-105 flex-col items-start gap-4 md:gap-5"
     >
       <motion.div
         variants={{ waiting: { opacity: 0, y: 10 }, arrived: { opacity: 1, y: 0 } }}

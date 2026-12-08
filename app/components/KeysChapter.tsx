@@ -87,7 +87,7 @@ export function KeysChapter() {
             {POINTS.map(({ icon: IconComponent, title, body }) => (
               <li key={title} className="flex gap-3.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent">
-                  <IconComponent weight="bold" className="h-[18px] w-[18px]" />
+                  <IconComponent weight="bold" className="h-4.5 w-4.5" />
                 </span>
                 <div>
                   <p className="text-[15px] font-semibold tracking-[-0.01em]">{title}</p>
@@ -101,7 +101,7 @@ export function KeysChapter() {
         {/* The card changes height with the state. Kept out of scroll anchoring,
             or the browser scrolls the page to compensate and everything jumps. */}
         <Reveal delay={80} className="flex flex-col items-center [overflow-anchor:none]">
-          <div className="card relative w-full max-w-[460px] overflow-hidden rounded-[1.75rem]">
+          <div className="card relative w-full max-w-115 overflow-hidden rounded-[1.75rem]">
             {/* Who */}
             <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
@@ -147,14 +147,14 @@ export function KeysChapter() {
                       <button
                         type="button"
                         onClick={() => setState("scanning")}
-                        className="btn btn-ink !px-4 !py-2 text-[13.5px]"
+                        className="btn btn-ink px-4! py-2! text-[13.5px]"
                       >
                         Verify
                       </button>
                       <button
                         type="button"
                         onClick={() => setState("accepted")}
-                        className="btn !px-4 !py-2 text-[13.5px] text-foreground hover:bg-surface"
+                        className="btn px-4! py-2! text-[13.5px] text-foreground hover:bg-surface"
                       >
                         Accept anyway
                       </button>
@@ -183,7 +183,7 @@ export function KeysChapter() {
           {/* What to do next, and what just happened */}
           <div className="mt-6 flex h-11 items-center">
             {state === "verified" && (
-              <button type="button" onClick={() => setState("changed")} className="btn btn-ink !py-2.5 text-[14px]">
+              <button type="button" onClick={() => setState("changed")} className="btn btn-ink py-2.5! text-[14px]">
                 <DeviceMobileIcon weight="bold" className="h-4 w-4" />
                 Wind gets a new phone
               </button>
@@ -289,7 +289,7 @@ function Scanner() {
       transition={{ duration: 0.2 }}
       className="absolute inset-0 flex items-center justify-center gap-4 bg-surface/95"
     >
-      <div className="relative h-[104px] w-[104px] overflow-hidden rounded-lg p-1 text-foreground">
+      <div className="relative h-26 w-26 overflow-hidden rounded-lg p-1 text-foreground">
         <svg viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`} className="h-full w-full">
           {QR_MODULES.map(([x, y]) => (
             <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="currentColor" />

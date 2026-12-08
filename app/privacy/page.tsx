@@ -173,6 +173,26 @@ export default function PrivacyPage() {
         GDPR).
       </p>
 
+      <h3>The waiting list (this website)</h3>
+      <p>
+        Until hoppin is on the App Store, you can leave your email address on
+        this website to hear when it is. We use it for one thing: a single email
+        on launch day. First we send a confirmation link. Until you open it, we
+        store nothing. Once you confirm, your address is kept with our email
+        provider, Resend, and nothing else is kept with it: no name, no phone
+        number, nothing from the app. After the launch email goes out, we delete
+        the whole list.
+      </p>
+      <p>
+        While you sign up, we hold your IP address in memory for a few minutes
+        to rate-limit the form. It is not written to our logs or kept.
+      </p>
+      <p>
+        <strong>Legal basis:</strong>{" "}your consent (Article 6(1)(a) GDPR).
+        You can withdraw it at any time with the unsubscribe link in the email,
+        or by writing to <ContactEmail />, and we remove your address.
+      </p>
+
       <h3>Crash reports</h3>
       <p>
         If you have turned on sharing with app developers in iOS Settings, Apple
@@ -207,7 +227,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Your location, email address or payment details.</strong>{" "}
-          hoppin never asks for them.
+          The app never asks for them. The only email address we ever hold is
+          one you choose to give us for the waiting list.
         </li>
       </ul>
 
@@ -236,6 +257,12 @@ export default function PrivacyPage() {
           <strong>Abuse reports:</strong>{" "}as long as needed to investigate and
           to act against repeat abuse.
         </li>
+        <li>
+          <strong>Waiting-list email address:</strong>{" "}from when you confirm
+          until we send the launch email, then deleted. A confirmation link
+          that isn&rsquo;t opened stores nothing, and stops working after 48
+          hours.
+        </li>
       </ul>
 
       <h2>Who else is involved</h2>
@@ -257,6 +284,15 @@ export default function PrivacyPage() {
           <strong>Apple</strong>{" "}delivers push notifications, and receives the
           push token and the contentless notification described above.
         </li>
+        <li>
+          <strong>Resend</strong>{" "}sends the waiting-list emails and keeps the
+          confirmed addresses until we delete the list. It keeps its own
+          delivery records under its own terms.
+        </li>
+        <li>
+          <strong>Vercel</strong>{" "}hosts this website, so your waiting-list
+          address passes through it on the way to Resend.
+        </li>
       </ul>
       <p>
         We may also disclose information when the law requires it. What we can
@@ -267,9 +303,9 @@ export default function PrivacyPage() {
       <h2>International transfers</h2>
       <p>
         Our server is in the European Union. Twilio and Apple may process data
-        in the United States. Those transfers rely on the EU-US Data Privacy
-        Framework or the European Commission&rsquo;s Standard Contractual
-        Clauses.
+        in the United States, and so may Resend and Vercel for waiting-list
+        addresses. Those transfers rely on the EU-US Data Privacy Framework or
+        the European Commission&rsquo;s Standard Contractual Clauses.
       </p>
 
       <h2>Deleting your data</h2>

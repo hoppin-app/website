@@ -1,64 +1,47 @@
 "use client";
 
-import type { AnchorHTMLAttributes, MouseEvent } from "react";
+import { useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { AppleLogoIcon } from "@phosphor-icons/react";
+import WaitlistModal from "./WaitlistModal";
 
-/* hoppin on the App Store. Empty until the listing is live: every "Get the
-   app" button goes through AppStoreLink, so filling this in turns them all on
-   at once. */
+
 export const APP_STORE_URL = "";
 
-const COMING_SOON = "Coming soon. Finishing a few last tweaks.";
-const TOAST_MS = 3000;
 
-let hideTimer: ReturnType<typeof setTimeout> | undefined;
+export default function AppStoreLink({
+  children,
+  onClick,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const [open, setOpen] = useState(false);
 
-/* One toast for the whole page (`.toast` in globals.css), made on the first
-   click. Another click restarts it instead of stacking a second one. The
-   live region is in the page before its text changes, so screen readers
-   announce it. */
-function showComingSoon() {
-  let toast = document.getElementById("coming-soon-toast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "coming-soon-toast";
-    toast.className = "toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    document.body.appendChild(toast);
-  }
-  const el = toast;
-  clearTimeout(hideTimer);
-  el.textContent = "";
-  el.removeAttribute("data-show");
-  void el.offsetWidth; // restart the transition from hidden
-  requestAnimationFrame(() => {
-    el.textContent = COMING_SOON;
-    el.setAttribute("data-show", "true");
-  });
-  hideTimer = setTimeout(() => el.removeAttribute("data-show"), TOAST_MS);
-}
+  const content = children ?? (
+    <>
+      <AppleLogoIcon weight="fill" className="h-4 w-4" />
+      Get the app
+    </>
+  );
 
-/**
- * A link to hoppin's App Store listing. While `APP_STORE_URL` is empty it
- * stays a working link, but instead of going anywhere it shows a small
- * "coming soon" toast.
- */
-export default function AppStoreLink({ children, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  if (!APP_STORE_URL) {
-    const comingSoon = (event: MouseEvent<HTMLAnchorElement>) => {
-      onClick?.(event);
-      event.preventDefault();
-      showComingSoon();
-    };
+  if (APP_STORE_URL) {
     return (
-      <a href="#" {...props} onClick={comingSoon}>
-        {children}
+      <a href={APP_STORE_URL} onClick={onClick} {...props}>
+        {content}
       </a>
     );
   }
+
+  const openWaitlist = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
+    event.preventDefault();
+    setOpen(true);
+  };
+
   return (
-    <a href={APP_STORE_URL} onClick={onClick} {...props}>
-      {children}
-    </a>
+    <>
+      <a href="#" {...props} onClick={openWaitlist}>
+        {content}
+      </a>
+      <WaitlistModal open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
