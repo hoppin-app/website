@@ -61,14 +61,14 @@ const STAGES: Stage[] = [
     id: "intro",
     title: "Messages that find a way.",
     body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
-    screen: "/shots/conversation",
+    screen: "/shots/chat",
   },
   {
     id: "wifi",
     label: "Same Wi-Fi",
     title: "On the same Wi-Fi",
     body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
-    screen: "/shots/conversation",
+    screen: "/shots/chat",
     card: {
       icon: WifiHighIcon,
       title: "Delivered directly",
@@ -81,7 +81,7 @@ const STAGES: Stage[] = [
     label: "Internet",
     title: "Across the internet",
     body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
-    screen: "/shots/conversation",
+    screen: "/shots/chat",
     card: {
       icon: GlobeHemisphereWestIcon,
       title: "Sent straight across",
@@ -94,7 +94,7 @@ const STAGES: Stage[] = [
     label: "No signal",
     title: "With no signal at all",
     body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Wind. Every phone on the way carries a sealed envelope it can’t open or address.",
-    screen: "/shots/mesh",
+    screen: "/shots/bluetooth",
     card: {
       icon: BluetoothIcon,
       title: "Carried by 2 phones nearby",
@@ -107,7 +107,7 @@ const STAGES: Stage[] = [
     label: "Later",
     title: "When Wind is offline",
     body: "The relay holds the sealed message until Wind’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
-    screen: "/shots/inbox",
+    screen: "/shots/chats",
     card: {
       icon: LockSimpleIcon,
       title: "Waiting, sealed",
@@ -120,11 +120,11 @@ const STAGES: Stage[] = [
 const SCREENS = [...new Set(STAGES.map((s) => s.screen))];
 
 const SCREEN_ALT: Record<string, string> = {
-  "/shots/conversation":
+  "/shots/chat":
     "A hoppin conversation with Wind: Wind’s messages on the left, yours in violet on the right.",
-  "/shots/mesh":
+  "/shots/bluetooth":
     "hoppin’s Bluetooth mesh screen, with Send over Bluetooth switched on and what to expect when you’re offline.",
-  "/shots/inbox":
+  "/shots/chats":
     "hoppin’s chat list, with the conversation with Wind at the top.",
 };
 
