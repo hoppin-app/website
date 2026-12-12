@@ -22,7 +22,7 @@ from PIL import Image
 SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
 # The capture's file name → the website's. The website names change with each
 # big redesign of the app, so browsers and the image optimiser fetch them anew.
-NAMES = {"inbox": "chats", "conversation": "chat", "mesh": "bluetooth"}
+NAMES = {"inbox": "inbox", "conversation": "conversation", "mesh": "mesh"}
 SETS = {"web-light": "-light", "web-dark": "-dark"}
 SIZE = (644, 1400)
 

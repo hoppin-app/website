@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageEnhance
 
 SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
-NAMES = [f"{name}{suffix}" for name in ["chat", "bluetooth", "chats"] for suffix in ["-light", "-dark"]]
+NAMES = [f"{name}{suffix}" for name in ["conversation", "mesh", "inbox"] for suffix in ["-light", "-dark"]]
 
 # Geometry in phone widths (W). The phone is 644 x 1400.
 ASPECT = 1400 / 644                 # H in W

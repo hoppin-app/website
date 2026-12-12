@@ -20,24 +20,24 @@ import { useStoryMotion } from "./StoryParts";
    Keys: instead of describing a key change, let the visitor cause one.
 
    The card is the app's own safety number for a chat: 60 digits in 12 groups,
-   half from each person's key. "Wind gets a new phone" replaces Wind's half,
+   half from each person's key. "Alex gets a new phone" replaces Alex's half,
    the way a real key change does; sending pauses until you verify (scan
-   Wind's code in person) or accept the new key, which leaves Wind unverified. Same choices,
+   Alex's code in person) or accept the new key, which leaves Alex unverified. Same choices,
    same words, as the app's key-change screen.
    ========================================================================== */
 
 type State = "verified" | "changed" | "scanning" | "reverified" | "accepted";
 
-/** The first six groups are your half; the last six are Wind's. */
+/** The first six groups are your half; the last six are Alex's. */
 const BEFORE = ["37192", "80456", "11903", "62847", "09381", "55720", "48116", "90263", "27704", "61839", "04527", "73390"];
 const AFTER = [...BEFORE.slice(0, 6), "86431", "15078", "39925", "70412", "58860", "21947"];
 
 const CAPTIONS: Record<State, string> = {
   verified: "Pinned the first time you talked, and compared in person since.",
-  changed: "Wind’s half of the number changed. Usually that means a new phone. Sometimes it means someone standing in for Wind.",
+  changed: "Alex’s half of the number changed. Usually that means a new phone. Sometimes it means someone standing in for Alex.",
   scanning: "Comparing the codes on both phones…",
-  reverified: "The codes matched on both phones: the new key really is Wind’s.",
-  accepted: "Messages flow again, but Wind is no longer marked verified.",
+  reverified: "The codes matched on both phones: the new key really is Alex’s.",
+  accepted: "Messages flow again, but Alex is no longer marked verified.",
 };
 
 const POINTS: { icon: Icon; title: string; body: string }[] = [
@@ -62,7 +62,7 @@ export function KeysChapter() {
   const [state, setState] = useState<State>("verified");
   const { reduce } = useStoryMotion();
 
-  // Verifying stands in for scanning Wind's QR code: a moment, then a match.
+  // Verifying stands in for scanning Alex's QR code: a moment, then a match.
   useEffect(() => {
     if (state !== "scanning") return;
     const timer = window.setTimeout(() => setState("reverified"), reduce ? 300 : 1700);
@@ -106,10 +106,10 @@ export function KeysChapter() {
             <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent">
-                  W
+                  A
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">Wind</p>
+                  <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">Alex</p>
                   <p className="truncate text-[12.5px] text-muted">+44 7700 900456</p>
                 </div>
               </div>
@@ -185,7 +185,7 @@ export function KeysChapter() {
             {state === "verified" && (
               <button type="button" onClick={() => setState("changed")} className="btn btn-ink py-2.5! text-[14px]">
                 <DeviceMobileIcon weight="bold" className="h-4 w-4" />
-                Wind gets a new phone
+                Alex gets a new phone
               </button>
             )}
             {(state === "reverified" || state === "accepted") && (
@@ -309,7 +309,7 @@ function Scanner() {
           />
         )}
       </div>
-      <p className="max-w-[14ch] text-[13px] leading-snug text-muted">Scanning Wind’s code, in person</p>
+      <p className="max-w-[14ch] text-[13px] leading-snug text-muted">Scanning Alex’s code, in person</p>
     </motion.div>
   );
 }
