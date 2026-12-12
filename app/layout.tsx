@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { APP_STORE_ID } from "./site";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -41,6 +42,8 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
+  // Safari's Smart App Banner, once the app is live (APP_STORE_URL in site.ts).
+  ...(APP_STORE_ID ? { itunes: { appId: APP_STORE_ID } } : {}),
   openGraph: {
     title: "hoppin · Encrypted messages that find a way",
     description:
