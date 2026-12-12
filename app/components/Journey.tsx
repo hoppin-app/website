@@ -61,14 +61,14 @@ const STAGES: Stage[] = [
     id: "intro",
     title: "Messages that find a way.",
     body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
-    screen: "/shots/conversation",
+    screen: "/shots/thread",
   },
   {
     id: "wifi",
     label: "Same Wi-Fi",
     title: "On the same Wi-Fi",
     body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
-    screen: "/shots/conversation",
+    screen: "/shots/thread",
     card: {
       icon: WifiHighIcon,
       title: "Delivered directly",
@@ -81,7 +81,7 @@ const STAGES: Stage[] = [
     label: "Internet",
     title: "Across the internet",
     body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
-    screen: "/shots/conversation",
+    screen: "/shots/thread",
     card: {
       icon: GlobeHemisphereWestIcon,
       title: "Sent straight across",
@@ -93,8 +93,8 @@ const STAGES: Stage[] = [
     id: "bluetooth",
     label: "No signal",
     title: "With no signal at all",
-    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Wind. Every phone on the way carries a sealed envelope it can’t open or address.",
-    screen: "/shots/mesh",
+    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Alex. Every phone on the way carries a sealed envelope it can’t open or address.",
+    screen: "/shots/mesh-settings",
     card: {
       icon: BluetoothIcon,
       title: "Carried by 2 phones nearby",
@@ -105,13 +105,13 @@ const STAGES: Stage[] = [
   {
     id: "relay",
     label: "Later",
-    title: "When Wind is offline",
-    body: "The relay holds the sealed message until Wind’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
-    screen: "/shots/inbox",
+    title: "When Alex is offline",
+    body: "The relay holds the sealed message until Alex’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
+    screen: "/shots/chat-list",
     card: {
       icon: LockSimpleIcon,
       title: "Waiting, sealed",
-      body: "Until Wind’s phone collects it.",
+      body: "Until Alex’s phone collects it.",
     },
     chip: { icon: ClockCountdownIcon, text: "Deleted once delivered" },
   },
@@ -120,12 +120,12 @@ const STAGES: Stage[] = [
 const SCREENS = [...new Set(STAGES.map((s) => s.screen))];
 
 const SCREEN_ALT: Record<string, string> = {
-  "/shots/conversation":
-    "A hoppin conversation with Wind: Wind’s messages on the left, yours in violet on the right.",
-  "/shots/mesh":
+  "/shots/thread":
+    "A hoppin conversation with Alex: Alex’s messages on the left, yours in violet on the right.",
+  "/shots/mesh-settings":
     "hoppin’s Bluetooth mesh screen, with Send over Bluetooth switched on and what to expect when you’re offline.",
-  "/shots/inbox":
-    "hoppin’s chat list, with the conversation with Wind at the top.",
+  "/shots/chat-list":
+    "hoppin’s chat list, with the conversation with Alex at the top.",
 };
 
 /* Each stage after the first gets 45vh of scrolling: a short swipe moves the
@@ -302,7 +302,7 @@ export default function Journey() {
                   aria-hidden
                   className="pointer-events-none absolute inset-0 -z-10"
                 >
-                  {SCREENS.map((src) => (
+                  {SCREENS.map((src, i) => (
                     <motion.div
                       key={src}
                       initial={false}
@@ -312,7 +312,7 @@ export default function Journey() {
                       transition={ease}
                       className="absolute inset-0"
                     >
-                      <ThemedGlow src={src} />
+                      <ThemedGlow src={src} priority={i === 0} />
                     </motion.div>
                   ))}
                 </div>
@@ -428,7 +428,7 @@ function Notification() {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">
-            Wind
+            Alex
           </p>
           <span className="shrink-0 text-[12px] text-faint">now</span>
         </div>

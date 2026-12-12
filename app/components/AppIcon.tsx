@@ -29,7 +29,7 @@ export function AppIcon({
         alt={alt}
         width={size}
         height={size}
-        priority={priority}
+        preload={priority}
         className={`theme-light-only ${className}`}
       />
       <Image
@@ -37,7 +37,6 @@ export function AppIcon({
         alt={alt}
         width={size}
         height={size}
-        priority={priority}
         className={`theme-dark-only ${className}`}
       />
     </>

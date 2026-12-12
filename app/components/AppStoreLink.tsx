@@ -2,12 +2,21 @@
 
 import { useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { AppleLogoIcon } from "@phosphor-icons/react";
-import WaitlistModal from "./WaitlistModal";
+import GetAppTray from "./GetAppTray";
+import { APP_STORE_URL } from "../site";
 
+/** An iPhone or iPad, which can open the App Store itself (iPadOS reports a Mac). */
+function canOpenAppStore() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
 
-export const APP_STORE_URL = "";
-
-
+/**
+ * Every "Get the app" button. Before launch it opens the waitlist tray. Once
+ * APP_STORE_URL is set (app/site.ts), iPhones and iPads follow the link
+ * straight to the App Store, and everything else opens the tray with a QR
+ * code to scan. Decided at click time, so the server HTML never differs.
+ */
 export default function AppStoreLink({
   children,
   onClick,
@@ -22,26 +31,20 @@ export default function AppStoreLink({
     </>
   );
 
-  if (APP_STORE_URL) {
-    return (
-      <a href={APP_STORE_URL} onClick={onClick} {...props}>
-        {content}
-      </a>
-    );
-  }
-
-  const openWaitlist = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
+    if (event.defaultPrevented) return;
+    if (APP_STORE_URL && canOpenAppStore()) return;
     event.preventDefault();
     setOpen(true);
   };
 
   return (
     <>
-      <a href="#" {...props} onClick={openWaitlist}>
+      <a href={APP_STORE_URL || "#"} {...props} onClick={handleClick}>
         {content}
       </a>
-      <WaitlistModal open={open} onClose={() => setOpen(false)} />
+      <GetAppTray open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

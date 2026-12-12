@@ -201,8 +201,12 @@ export function SecurityChapter() {
                 <p className="mt-4 text-[12.5px] text-muted sm:mt-5">What the relay would hold</p>
                 <Bytes bytes={shown} changed={changed} />
 
+                {/* aria-disabled, not disabled: Firefox restores a button's disabled
+                    state on reload, which then no longer matches the server HTML
+                    and breaks hydration. Both handlers already do nothing until
+                    the message is sealed. */}
                 <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
-                  <button type="button" onClick={toggleChange} disabled={!sealed} className="btn btn-quiet group !px-3.5 !py-2 max-sm:!text-[13.5px] ring-1 ring-hairline-strong sm:!px-4">
+                  <button type="button" onClick={toggleChange} aria-disabled={!sealed} className="btn btn-quiet group !px-3.5 !py-2 max-sm:!text-[13.5px] ring-1 ring-hairline-strong sm:!px-4">
                     {changed === null ? (
                       "Change one byte"
                     ) : (
@@ -212,8 +216,8 @@ export function SecurityChapter() {
                       </>
                     )}
                   </button>
-                  <button type="button" onClick={open} disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
-                    Open it on Wind’s phone
+                  <button type="button" onClick={open} aria-disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
+                    Open it on Alex’s phone
                   </button>
                 </div>
 
@@ -291,7 +295,7 @@ function Outcome({ result, opened }: { result: Result; opened: string }) {
           <motion.div key="opened" {...motionProps} className="rounded-2xl bg-accent-soft p-3.5">
             <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-accent">
               <CheckCircleIcon weight="fill" className="h-4 w-4" />
-              Opened on Wind’s phone
+              Opened on Alex’s phone
             </p>
             <p className="mt-2 inline-block max-w-full break-words rounded-[16px] rounded-bl-md bg-surface px-3 py-1.5 text-[14px]">
               {opened || "(an empty message)"}

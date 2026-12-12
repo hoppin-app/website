@@ -18,3 +18,14 @@ export const CONTACT_EMAIL = "support@hoppin.chat";
 
 /** Shown on the legal pages; bump it whenever their substance changes. */
 export const LAST_UPDATED = "8 December 2026";
+
+/**
+ * hoppin's App Store page. Empty until the app is live: every "Get the app"
+ * button then opens the waitlist. Once set, iPhones go straight to the store,
+ * other screens get a tray with a QR code (scripts/make-app-store-qr.mjs draws
+ * it before each dev and build run), and Safari shows Apple's Smart App Banner.
+ */
+export const APP_STORE_URL = "";
+
+/** The numeric id in APP_STORE_URL (…/id1234567890), for the Smart App Banner. */
+export const APP_STORE_ID = APP_STORE_URL.match(/id(\d+)/)?.[1] ?? "";
