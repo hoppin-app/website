@@ -201,8 +201,12 @@ export function SecurityChapter() {
                 <p className="mt-4 text-[12.5px] text-muted sm:mt-5">What the relay would hold</p>
                 <Bytes bytes={shown} changed={changed} />
 
+                {/* aria-disabled, not disabled: Firefox restores a button's disabled
+                    state on reload, which then no longer matches the server HTML
+                    and breaks hydration. Both handlers already do nothing until
+                    the message is sealed. */}
                 <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
-                  <button type="button" onClick={toggleChange} disabled={!sealed} className="btn btn-quiet group !px-3.5 !py-2 max-sm:!text-[13.5px] ring-1 ring-hairline-strong sm:!px-4">
+                  <button type="button" onClick={toggleChange} aria-disabled={!sealed} className="btn btn-quiet group !px-3.5 !py-2 max-sm:!text-[13.5px] ring-1 ring-hairline-strong sm:!px-4">
                     {changed === null ? (
                       "Change one byte"
                     ) : (
@@ -212,7 +216,7 @@ export function SecurityChapter() {
                       </>
                     )}
                   </button>
-                  <button type="button" onClick={open} disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
+                  <button type="button" onClick={open} aria-disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
                     Open it on Wind’s phone
                   </button>
                 </div>
