@@ -47,8 +47,8 @@ export function usePrefersReducedMotion() {
 
 type Theme = "light" | "dark";
 
-/** A screenshot's file for a theme: "/shots/inbox" → /shots/inbox-light.webp
-    (the phone in light mode) or /shots/inbox-dark.webp. */
+/** A screenshot's file for a theme: "/shots/chat-list" → /shots/chat-list-light.webp
+    (the phone in light mode) or /shots/chat-list-dark.webp. */
 function shotFile(screen: string, theme: Theme) {
   return `${screen}-${theme}.webp`;
 }
@@ -126,7 +126,7 @@ export function Chip({ icon: IconComponent, text }: StoryChip) {
 }
 
 export type PhoneStage = {
-  /** A screenshot without its theme and extension, like "/shots/inbox". */
+  /** A screenshot without its theme and extension, like "/shots/chat-list". */
   screen: string;
   card?: StoryCard;
   chip?: StoryChip;

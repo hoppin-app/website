@@ -20,9 +20,12 @@ from pathlib import Path
 from PIL import Image
 
 SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
-# The capture's file name → the website's. The website names change with each
-# big redesign of the app, so browsers and the image optimiser fetch them anew.
-NAMES = {"inbox": "inbox", "conversation": "conversation", "mesh": "mesh"}
+# The capture's file name → the website's. Give the website's names new values
+# whenever what a screen shows changes, so browsers and the image optimiser
+# fetch them anew, and never reuse a name the site has had before (check with
+# `git log --all --name-only --format= -- public/shots | sort -u`): a browser
+# that cached the old picture under that URL will keep showing it.
+NAMES = {"inbox": "chat-list", "conversation": "thread", "mesh": "mesh-settings"}
 SETS = {"web-light": "-light", "web-dark": "-dark"}
 SIZE = (644, 1400)
 
