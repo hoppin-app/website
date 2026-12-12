@@ -98,7 +98,8 @@ function Envelope({ active }: { active: number }) {
         >
           <motion.div
             initial={false}
-            animate={{ opacity: sealed ? 0 : 1, scale: sealed ? 0.9 : 1, filter: sealed ? "blur(6px)" : "blur(0px)" }}
+            // Opacity and scale only: an animated filter: blur repaints every frame on phones.
+            animate={{ opacity: sealed ? 0 : 1, scale: sealed ? 0.86 : 1 }}
             transition={ease}
             className="absolute inset-0 flex flex-col items-end justify-center gap-1.5 px-4"
           >

@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "qr": "node scripts/make-app-store-qr.mjs",
+    "predev": "npm run qr --silent",
     "dev": "next dev",
+    "prebuild": "npm run qr --silent",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -23,6 +26,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

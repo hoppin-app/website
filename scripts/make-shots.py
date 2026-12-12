@@ -20,7 +20,9 @@ from pathlib import Path
 from PIL import Image
 
 SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
-NAMES = ["inbox", "conversation", "mesh"]
+# The capture's file name → the website's. The website names change with each
+# big redesign of the app, so browsers and the image optimiser fetch them anew.
+NAMES = {"inbox": "inbox", "conversation": "conversation", "mesh": "mesh"}
 SETS = {"web-light": "-light", "web-dark": "-dark"}
 SIZE = (644, 1400)
 
@@ -43,8 +45,8 @@ def main() -> None:
         sys.exit(__doc__)
     captures = Path(sys.argv[1])
     for folder, suffix in SETS.items():
-        for name in NAMES:
-            shot = fit(Image.open(captures / folder / f"{name}.png").convert("RGB"))
+        for capture, name in NAMES.items():
+            shot = fit(Image.open(captures / folder / f"{capture}.png").convert("RGB"))
             out = SHOTS / f"{name}{suffix}.webp"
             shot.save(out, "WEBP", quality=82, method=6)
             print(f"{out.name}: {out.stat().st_size} bytes")

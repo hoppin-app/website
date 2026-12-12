@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { APP_STORE_ID } from "./site";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -41,6 +42,8 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
+  // Safari's Smart App Banner, once the app is live (APP_STORE_URL in site.ts).
+  ...(APP_STORE_ID ? { itunes: { appId: APP_STORE_ID } } : {}),
   openGraph: {
     title: "hoppin · Encrypted messages that find a way",
     description:
@@ -75,7 +78,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body
+        className="flex min-h-full flex-col bg-background text-foreground"
+        // Extensions (ColorZilla's cz-shortcut-listen, Grammarly) add attributes
+        // to <body> before React hydrates; this silences only that element.
+        suppressHydrationWarning
+      >
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-on-ink"
