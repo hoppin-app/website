@@ -3,6 +3,7 @@ import { AppleLogoIcon, ArrowUpIcon, GithubLogoIcon } from "@phosphor-icons/reac
 import { AppIcon } from "./AppIcon";
 import AppStoreLink from "./AppStoreLink";
 import { HopMark } from "./HopMark";
+import FooterWake from "./FooterWake";
 
 export const REPO_URL = "https://github.com/hoppin-app/hoppin";
 
@@ -27,6 +28,7 @@ const linkClass = "cursor-pointer text-foreground/70 transition-colors duration-
 export default function SiteFooter() {
   return (
     <footer className="footer-lava">
+      <FooterWake />
       <div aria-hidden="true">
         <span className="lava-blob" />
         <span className="lava-blob" />

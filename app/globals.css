@@ -699,14 +699,17 @@ body {
 /* The page's bottom edge, which slides off the footer on the home page:
    faded over the empty space below the last chapter, so the footer shows
    through gradually. Where the footer is not underneath (short screens),
-   the page colour sits behind and the fade is invisible. */
+   the page colour sits behind and the fade is invisible.
+   Done with <main>'s own background rather than mask-image: a mask on the
+   whole page made the browser render all of <main> offscreen and mask it on
+   every scroll frame. The last chapter keeps its bottom padding (well over
+   160px) clear of content, so only the background needs to fade. */
 .fade-into-footer {
-  -webkit-mask-image: linear-gradient(
+  background: linear-gradient(
     to bottom,
-    #000 calc(100% - 160px),
+    var(--background) calc(100% - 160px),
     transparent
   );
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
 }
 
 /* ==========================================================================
@@ -894,6 +897,17 @@ body {
   .lava-blob {
     animation: none;
   }
+}
+
+/* Out of sight (FooterWake.tsx): hold the blobs still and drop the blur, so
+   the covered footer costs nothing while the page scrolls over it. */
+.footer-lava[data-awake="false"] .lava-blob {
+  animation-play-state: paused;
+}
+
+.footer-lava[data-awake="false"] .footer-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .footer-glass {

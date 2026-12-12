@@ -300,10 +300,12 @@ function Scanner() {
         </svg>
         {!reduce && (
           <motion.span
-            initial={{ top: "0%" }}
-            animate={{ top: "100%" }}
+            // Moved with a transform, not top, so the loop never touches layout.
+            // 6.5rem is the scanner's height (h-26), the same as top: 100%.
+            initial={{ y: 0 }}
+            animate={{ y: "6.5rem" }}
             transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
-            className="absolute inset-x-0 h-0.5 bg-accent shadow-[0_0_12px_2px_var(--accent)]"
+            className="absolute inset-x-0 top-0 h-0.5 bg-accent shadow-[0_0_12px_2px_var(--accent)]"
           />
         )}
       </div>

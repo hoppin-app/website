@@ -34,7 +34,7 @@ export default function Home() {
         <style>{`[data-scene-track]{height:auto!important}[data-scene-track]>div{position:relative!important}`}</style>
       </noscript>
 
-      <main id="main" className="fade-into-footer relative z-10 flex-1 bg-background [clip-path:inset(0)]">
+      <main id="main" className="fade-into-footer relative z-10 flex-1 [clip-path:inset(0)]">
         <LavaTrail />
 
         <div id="journey" className="pointer-events-none">
@@ -46,6 +46,9 @@ export default function Home() {
         <TransparencyChapter />
         <SecurityChapter />
       </main>
+
+      {/* The bottom of <main>: FooterWake wakes the footer's lava as this nears the screen. */}
+      <div id="footer-sentinel" aria-hidden className="h-px -mt-px" />
 
       <div className="footer-reveal">
         <SiteFooter />

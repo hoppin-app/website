@@ -302,7 +302,7 @@ export default function Journey() {
                   aria-hidden
                   className="pointer-events-none absolute inset-0 -z-10"
                 >
-                  {SCREENS.map((src) => (
+                  {SCREENS.map((src, i) => (
                     <motion.div
                       key={src}
                       initial={false}
@@ -312,7 +312,7 @@ export default function Journey() {
                       transition={ease}
                       className="absolute inset-0"
                     >
-                      <ThemedGlow src={src} />
+                      <ThemedGlow src={src} priority={i === 0} />
                     </motion.div>
                   ))}
                 </div>

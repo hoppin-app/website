@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -29,17 +29,31 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
   const smoothFill = useSpring(fill, { stiffness: 260, damping: 40, mass: 0.6 });
   const { scrollY } = useScroll();
 
-  const measure = useCallback(() => {
+  // Chapter tops and the page height, read only when the layout changes. The
+  // scroll handler works from these and scrollY alone: reading layout there,
+  // in the same frame motion writes its transforms, forced a reflow per frame.
+  const layout = useRef<{ tops: number[]; height: number } | null>(null);
+
+  const readLayout = useCallback(() => {
     const tops: number[] = [];
     for (const chapter of chapters) {
       const el = document.getElementById(chapter.id);
-      if (!el) return;
+      if (!el) {
+        layout.current = null;
+        return;
+      }
       tops.push(el.getBoundingClientRect().top + window.scrollY);
     }
-    const doc = document.documentElement;
+    layout.current = { tops, height: document.documentElement.scrollHeight };
+  }, [chapters]);
+
+  const measure = useCallback(() => {
+    if (!layout.current) readLayout();
+    if (!layout.current) return;
+    const { tops, height } = layout.current;
     // A chapter counts as reached once its top passes just above the middle.
     const probe = window.scrollY + window.innerHeight * 0.45;
-    const atEnd = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
+    const atEnd = window.scrollY + window.innerHeight >= height - 4;
 
     let index = 0;
     tops.forEach((top, i) => {
@@ -56,19 +70,28 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
     }
     fill.set(value);
     setActive(index);
-  }, [chapters, fill]);
+  }, [readLayout, fill]);
 
   useMotionValueEvent(scrollY, "change", measure);
 
-  // First reading once laid out (a reload can land mid-page), then on resize.
+  // First reading once laid out (a reload can land mid-page), then again
+  // whenever the page changes size: a resize, fonts or images loading, or a
+  // card growing (body's ResizeObserver catches all of them).
   useEffect(() => {
-    const frame = requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
+    const refresh = () => {
+      readLayout();
+      measure();
+    };
+    const frame = requestAnimationFrame(refresh);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(refresh);
+    observer?.observe(document.body);
+    window.addEventListener("resize", refresh);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+      window.removeEventListener("resize", refresh);
     };
-  }, [measure]);
+  }, [readLayout, measure]);
 
   const go = (event: React.MouseEvent, index: number) => {
     event.preventDefault();
@@ -108,7 +131,7 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
                   className="flex h-6 items-center justify-end gap-3"
                 >
                   <span
-                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[12.5px] tracking-[-0.01em] transition-[opacity,color] duration-300 max-2xl:bg-[var(--nav-bg)] max-2xl:opacity-0 max-2xl:backdrop-blur-xl group-hover:opacity-100 group-focus-within:opacity-100 ${
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[12.5px] tracking-[-0.01em] transition-[opacity,color] duration-300 max-2xl:bg-[var(--nav-bg)] max-2xl:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-2xl:group-hover:backdrop-blur-xl max-2xl:group-focus-within:backdrop-blur-xl ${
                       current ? "font-medium text-foreground" : "text-muted hover:text-foreground"
                     }`}
                   >

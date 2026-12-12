@@ -62,22 +62,29 @@ function glowFile(screen: string, theme: Theme) {
  * A screenshot in the site's theme: the phone in light mode on the light site,
  * in dark mode on the dark one. Both are in the page and CSS hides the other
  * (.theme-light-only / .theme-dark-only), as with AppIcon.
+ *
+ * `priority` preloads the light one only. The site is light unless the visitor
+ * picked dark (layout.tsx), so that is the one nearly everyone sees first;
+ * preloading both downloaded twice what the first screen needs. The dark one
+ * stays lazy: hidden by display: none, it is never fetched on the light site,
+ * and on the dark site it loads as soon as it is laid out.
  */
 export function ThemedShot({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
-  const props = { fill: true, priority, sizes: "(max-width: 1024px) 230px, 320px" };
+  const props = { fill: true, sizes: "(max-width: 1024px) 230px, 320px" };
   return (
     <>
-      <Image src={shotFile(src, "light")} {...props} alt={alt} className="object-cover object-top theme-light-only" />
+      <Image src={shotFile(src, "light")} {...props} preload={priority} alt={alt} className="object-cover object-top theme-light-only" />
       <Image src={shotFile(src, "dark")} {...props} alt={alt} className="object-cover object-top theme-dark-only" />
     </>
   );
 }
 
-/** The glow behind a screenshot, from the capture that matches the theme. */
-export function ThemedGlow({ src }: { src: string }) {
+/** The glow behind a screenshot, from the capture that matches the theme.
+    The first one is the page's largest paint, so it preloads like the shot. */
+export function ThemedGlow({ src, priority = false }: { src: string; priority?: boolean }) {
   return (
     <>
-      <Image src={glowFile(src, "light")} alt="" width={168} height={217} unoptimized className="device-glow theme-light-only" />
+      <Image src={glowFile(src, "light")} alt="" width={168} height={217} unoptimized preload={priority} className="device-glow theme-light-only" />
       <Image src={glowFile(src, "dark")} alt="" width={168} height={217} unoptimized className="device-glow theme-dark-only" />
     </>
   );
