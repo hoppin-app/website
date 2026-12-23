@@ -25,7 +25,7 @@ SHOTS = Path(__file__).resolve().parent.parent / "public" / "shots"
 # fetch them anew, and never reuse a name the site has had before (check with
 # `git log --all --name-only --format= -- public/shots | sort -u`): a browser
 # that cached the old picture under that URL will keep showing it.
-NAMES = {"inbox": "chat-list", "conversation": "thread", "mesh": "mesh-settings"}
+NAMES = {"inbox": "home", "conversation": "messages", "mesh": "bluetooth-mesh"}
 SETS = {"web-light": "-light", "web-dark": "-dark"}
 SIZE = (644, 1400)
 
