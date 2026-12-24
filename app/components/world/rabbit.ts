@@ -241,12 +241,15 @@ export function runWhileVisible(el: Element, tick: (dt: number) => void, draw: (
   let frame = 0;
   let last = 0;
   const loop = (now: number) => {
+    frame = requestAnimationFrame(loop);
+    // Fast screens (120 Hz and up) get every other frame: nobody can tell, and
+    // it is half the work.
+    if (now - last < 10) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
     const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
     for (let i = 0; i < steps; i++) tick(dt / steps);
     draw();
-    frame = requestAnimationFrame(loop);
   };
   const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting && !frame) {

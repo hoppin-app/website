@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { HopMark } from "./HopMark";
 import HopWords from "./HopWords";
-import { SectionLava } from "./LavaCanvas";
-import { usePrefersReducedMotion } from "./motion";
+import { useInView, usePrefersReducedMotion, useTrackProgress } from "./motion";
+import { claimPage } from "./world/lava";
 
 /* ==========================================================================
    Transparency: one letter, looked at from the relay's side. It goes into an
@@ -52,16 +51,23 @@ export function TransparencyChapter() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const reduce = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(p * STAGES.length)));
-    if (next !== active) setActive(next);
-  });
+  const line = useRef<HTMLDivElement>(null);
 
   // The rabbit rides the end of the line, two hops to a step.
-  const along = useTransform(scrollYProgress, (p) => `${p * 100}%`);
-  const hop = useTransform(scrollYProgress, (p) => (reduce ? 0 : -Math.abs(Math.sin(p * STAGES.length * 2 * Math.PI)) * 16));
+  useTrackProgress(track, (p) => {
+    setActive(Math.min(STAGES.length - 1, Math.floor(p * STAGES.length)));
+    line.current?.style.setProperty("--done", p.toFixed(4));
+    line.current?.style.setProperty("--up", `${reduce ? 0 : -Math.abs(Math.sin(p * STAGES.length * 2 * Math.PI)) * 16}px`);
+  });
+
+  // The page's lava turns the relay's colour while this is on screen.
+  const stage = useRef<HTMLDivElement>(null);
+  const here = useInView(stage, { amount: 0.5 });
+  useEffect(() => {
+    const owner = {};
+    claimPage(owner, here ? "dusk" : null);
+    return () => claimPage(owner, null);
+  }, [here]);
 
   const goTo = (index: number) => {
     const el = track.current;
@@ -76,8 +82,10 @@ export function TransparencyChapter() {
       {/* 3 x 60vh of scrolling after the first stage. */}
       <div ref={track} data-scene-track className="relative h-[calc(100svh+180vh)]">
         {/* z-[-1]: see Journey.tsx, it keeps Safari's bars the right colour. */}
-        <div className="ground ground-lava gutter pointer-events-auto sticky top-0 z-[-1] grid h-svh min-h-120 grid-rows-[auto_minmax(0,1fr)] gap-6 overflow-hidden pb-24 pt-[max(5.1rem,11svh)] flat:min-h-80 flat:grid-cols-[1.1fr_1fr] flat:grid-rows-1 flat:pt-19 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-1 lg:items-center lg:gap-14 lg:pb-16 lg:pt-0">
-          <SectionLava tone="dusk" />
+        <div
+          ref={stage}
+          className="ground ground-lava gutter pointer-events-auto sticky top-0 z-[-1] grid h-svh min-h-120 grid-rows-[auto_minmax(0,1fr)] gap-6 overflow-hidden pb-24 pt-[max(5.1rem,11svh)] flat:min-h-80 flat:grid-cols-[1.1fr_1fr] flat:grid-rows-1 flat:pt-19 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-1 lg:items-center lg:gap-14 lg:pb-16 lg:pt-0"
+        >
           <div className="grid">
             {STAGES.map((stage, i) => {
               const on = i === active;
@@ -109,11 +117,11 @@ export function TransparencyChapter() {
           </div>
 
           <nav aria-label="What happens to a message at the relay" className="gutter absolute inset-x-0 bottom-0">
-            <div aria-hidden className="relative h-1 rounded-full bg-foreground/20">
-              <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left rounded-full bg-foreground" />
-              <motion.div style={{ left: along, y: hop }} className="absolute bottom-1 -ml-4 w-8">
-                <HopMark className="w-full text-(--message)" />
-              </motion.div>
+            <div ref={line} aria-hidden className="relative h-1 rounded-full bg-foreground/20">
+              <div className="h-full origin-left scale-x-(--done) rounded-full bg-foreground" />
+              <div className="step-rail">
+                <HopMark className="-ml-4 w-8 text-(--message)" />
+              </div>
             </div>
             <ol className="grid grid-cols-4">
               {STAGES.map((stage, i) => (

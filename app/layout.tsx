@@ -34,15 +34,15 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/icon.png",
+        url: "/icon-96.png",
         type: "image/png",
-        sizes: "512x512",
+        sizes: "96x96",
         media: "(prefers-color-scheme: light)",
       },
       {
-        url: "/icon-dark.png",
+        url: "/icon-96-dark.png",
         type: "image/png",
-        sizes: "512x512",
+        sizes: "96x96",
         media: "(prefers-color-scheme: dark)",
       },
     ],

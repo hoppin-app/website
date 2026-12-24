@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import dynamic from "next/dynamic";
 import { AppleLogoIcon } from "@phosphor-icons/react";
-import GetAppTray from "./GetAppTray";
 import { APP_STORE_URL } from "../site";
+
+/* The tray brings an animation library, which nothing else needs: it is fetched
+   when someone reaches for the button, not with the page. */
+const loadTray = () => import("./GetAppTray");
+const GetAppTray = dynamic(loadTray, { ssr: false });
 
 /** An iPhone or iPad, which can open the App Store itself (iPadOS reports a Mac). */
 function canOpenAppStore() {
@@ -23,6 +28,7 @@ export default function AppStoreLink({
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const [open, setOpen] = useState(false);
+  const [wanted, setWanted] = useState(false);
 
   const content = children ?? (
     <>
@@ -36,15 +42,16 @@ export default function AppStoreLink({
     if (event.defaultPrevented) return;
     if (APP_STORE_URL && canOpenAppStore()) return;
     event.preventDefault();
+    setWanted(true);
     setOpen(true);
   };
 
   return (
     <>
-      <a href={APP_STORE_URL || "#"} {...props} onClick={handleClick}>
+      <a href={APP_STORE_URL || "#"} {...props} onClick={handleClick} onPointerEnter={loadTray} onFocus={loadTray}>
         {content}
       </a>
-      <GetAppTray open={open} onClose={() => setOpen(false)} />
+      {wanted && <GetAppTray open={open} onClose={() => setOpen(false)} />}
     </>
   );
 }

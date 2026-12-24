@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowCounterClockwiseIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { HopMark } from "./HopMark";
 import HopWords from "./HopWords";
 import WorldCanvas from "./WorldCanvas";
-import { usePrefersReducedMotion } from "./motion";
+import { usePrefersReducedMotion, useTrackProgress } from "./motion";
 import { runWhileVisible } from "./world/rabbit";
 import type { Scene, Tone, View } from "./world/World";
 
@@ -170,12 +169,12 @@ export default function Journey() {
   const [active, setActive] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const progress = useRef(0);
 
   // Stage changes are the only thing that touches React state.
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(p * STAGES.length)));
-    if (next !== active) setActive(next);
+  useTrackProgress(track, (p) => {
+    progress.current = p;
+    setActive(Math.min(STAGES.length - 1, Math.floor(p * STAGES.length)));
   });
 
   const scrollToStage = (index: number) => {
@@ -186,7 +185,7 @@ export default function Journey() {
     window.scrollTo({ top: top + ((index + 0.5) / STAGES.length) * travel, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const { playing, ended, setPlaying } = useStoryClock(stage, active, () => scrollYProgress.get() < 1, scrollToStage, reduce);
+  const { playing, ended, setPlaying } = useStoryClock(stage, active, () => progress.current < 1, scrollToStage, reduce);
 
   return (
     <section aria-label="How a hoppin message travels" className="pointer-events-none relative">
@@ -266,7 +265,9 @@ export default function Journey() {
                   ) : null,
                 )}
               </ol>
-              <HopMark className="road-rabbit" />
+              <div aria-hidden className="road-rail">
+                <HopMark className="road-rabbit" />
+              </div>
             </div>
             {!reduce && (
               <button
@@ -292,9 +293,10 @@ export default function Journey() {
 const HOLD = 2500;
 
 /** Counts each stage's seconds and then calls `goTo` with the next one. What it
-    shows goes straight into CSS variables on `stage`, not through React:
-    --tip, how far along the four roads (0 to 4); --up and --facing, the small
-    rabbit on the end of it; and --lead, how much of the hero's time is gone. */
+    shows goes straight into CSS variables, not through React. On the bar:
+    --tip, how far along the four roads (0 to 4), and --up and --facing, the
+    small rabbit on the end of it. On the hero's button: --lead, how much of the
+    first stage's time is gone. */
 function useStoryClock(
   stage: React.RefObject<HTMLDivElement | null>,
   active: number,
@@ -304,7 +306,7 @@ function useStoryClock(
 ) {
   const [playing, setPlaying] = useState(true);
   const [ended, setEnded] = useState(false);
-  const clock = useRef({ stage: 0, gone: 0, tip: 0, asked: false, heldUntil: 0 });
+  const clock = useRef({ stage: 0, gone: 0, tip: 0, dt: 0, asked: false, heldUntil: 0 });
   // The latest of what the loop reads, so that it need not start over.
   const now = useRef({ active, playing, pinned, goTo });
   useEffect(() => {
@@ -315,14 +317,21 @@ function useStoryClock(
     const el = stage.current;
     if (!el || !still) return;
     // Nothing moves by itself: the road you are on is simply filled in.
-    el.style.setProperty("--tip", String(active));
+    el.querySelector("nav")?.style.setProperty("--tip", String(active));
   }, [stage, still, active]);
 
   useEffect(() => {
     const el = stage.current;
     if (!el || still) return;
     const c = clock.current;
+    const bar = el.querySelector("nav");
+    const button = el.querySelector<HTMLElement>(".btn-timed");
     let held = false;
+    const shown: Record<string, string> = {};
+    const show = (on: HTMLElement | null, name: string, value: string) => {
+      if (shown[name] !== value) on?.style.setProperty(name, value);
+      shown[name] = value;
+    };
 
     const tick = (dt: number) => {
       const { active, playing, goTo } = now.current;
@@ -343,20 +352,26 @@ function useStoryClock(
         else goTo(active + 1);
       }
 
+      c.dt += dt;
+    };
+
+    const draw = () => {
+      const { active } = now.current;
+      const { seconds } = STAGES[active];
       // One hop a second: forward in the air, still on the ground.
       const at = Math.min(c.gone, seconds - 0.001);
       const air = Math.min(1, (at % 1) / 0.5);
       const along = (Math.floor(at) + air * air * (3 - 2 * air)) / seconds;
       const target = active === 0 ? 0 : active - 1 + along;
       const behind = target - c.tip;
-      c.tip += behind * (1 - Math.exp(-dt * 11));
+      c.tip += behind * (1 - Math.exp(-c.dt * 11));
+      c.dt = 0;
       const leap = Math.min(1, Math.abs(behind) / 0.4);
-      el.style.setProperty("--tip", c.tip.toFixed(4));
-      el.style.setProperty("--up", `${(-(active === 0 ? 0 : 4 * air * (1 - air)) * 9 - leap * 20).toFixed(2)}px`);
-      el.style.setProperty("--facing", behind < -0.03 ? "-1" : "1");
-      el.style.setProperty("--lead", active === 0 ? (c.gone / seconds).toFixed(4) : "0");
-    };
-    const look = () => {
+      show(bar, "--tip", c.tip.toFixed(4));
+      show(bar, "--up", `${(-(active === 0 ? 0 : 4 * air * (1 - air)) * 9 - leap * 20).toFixed(1)}px`);
+      show(bar, "--facing", behind < -0.03 ? "-1" : "1");
+      show(button, "--lead", active === 0 ? (c.gone / seconds).toFixed(4) : "0");
+
       const focus = document.activeElement;
       held =
         performance.now() < c.heldUntil ||
@@ -373,7 +388,7 @@ function useStoryClock(
     };
     const events = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
     for (const name of events) window.addEventListener(name, hold, { passive: true });
-    const stop = runWhileVisible(el, tick, look);
+    const stop = runWhileVisible(el, tick, draw);
     return () => {
       stop();
       for (const name of events) window.removeEventListener(name, hold);

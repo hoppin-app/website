@@ -79,7 +79,6 @@
   --border-strong: rgba(20, 16, 20, 0.34);
   --accent: #5c40cf;
   --accent-soft: rgba(92, 64, 207, 0.1);
-  --danger: #c8202c;
   --warn: #a83e00;
   --warn-soft: rgba(250, 115, 36, 0.18);
   --ink: #141014;
@@ -101,13 +100,11 @@
   --bubble-in: #ffffff;
   --frost: rgba(255, 255, 255, 0.42);
   --road-lines: rgba(255, 255, 255, 0.85);
-  --road-home: rgba(92, 64, 207, 0.14);
   --road-pink: rgba(214, 38, 124, 0.24);
   --road-teal: rgba(8, 140, 132, 0.34);
   --road-blue: rgba(20, 86, 220, 0.2);
-  --road-dusk: rgba(200, 84, 28, 0.3);
-  --road-night: rgba(28, 48, 124, 0.3);
-  --den: #fff3e6;
+  --lockers: #fffaf5;
+  --locker-hole: #ecc3a6;
   --sun: #ff9d2e;
   --moon: #fffaf0;
 }
@@ -142,7 +139,6 @@
   --border-strong: rgba(255, 255, 255, 0.36);
   --accent: #b39dff;
   --accent-soft: rgba(179, 157, 255, 0.16);
-  --danger: #ff7b80;
   --warn: #ff9a5c;
   --warn-soft: rgba(250, 115, 36, 0.2);
   --ink: #f7f4f8;
@@ -160,13 +156,11 @@
   --bubble-in: #24252c;
   --frost: rgba(10, 8, 23, 0.4);
   --road-lines: rgba(255, 255, 255, 0.3);
-  --road-home: rgba(179, 157, 255, 0.14);
   --road-pink: rgba(240, 90, 165, 0.2);
   --road-teal: rgba(40, 205, 192, 0.2);
   --road-blue: rgba(80, 145, 255, 0.18);
-  --road-dusk: rgba(255, 170, 120, 0.2);
-  --road-night: rgba(130, 165, 255, 0.18);
-  --den: rgba(10, 8, 26, 0.55);
+  --lockers: #3d3656;
+  --locker-hole: #120e1f;
   --sun: #ffab45;
   --moon: #f6edda;
 }
@@ -548,6 +542,38 @@ body {
   color: var(--on-tab);
   box-shadow: 0 0 0 2px var(--tab-edge);
 }
+/* The rabbit on the page's rail of chapters: it overshoots, and squashes. */
+.rail-rabbit {
+  transition: translate 0.5s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail-rabbit > svg {
+    transform-origin: 50% 100%;
+    animation: rail-hop 0.45s ease-out;
+  }
+  .theme-in {
+    animation: theme-in 0.28s cubic-bezier(0.34, 1.4, 0.5, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-rabbit {
+    transition: none;
+  }
+}
+@keyframes rail-hop {
+  33% {
+    transform: scaleY(1.25);
+  }
+  66% {
+    transform: scaleY(0.75);
+  }
+}
+@keyframes theme-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
 /* The one that asks for something stays bright in the dark, too. */
 .tab-call {
   background: var(--ink);
@@ -651,16 +677,24 @@ body {
 .road-pause:focus-visible {
   outline-offset: -6px;
 }
-/* Hops along the top of the bar, on the end of what is filled. */
+/* Hops along the top of the bar, on the end of what is filled. The rail is as
+   wide as the bar, so moving it by a share of itself moves the rabbit by that
+   share of the bar, without laying anything out again. */
+.road-rail {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 0;
+  pointer-events: none;
+  transform: translate(clamp(1.6rem, var(--tip, 0) * 25%, 100% - 0.9rem), var(--up, 0));
+  will-change: transform;
+}
 .road-rabbit {
   position: absolute;
-  bottom: 100%;
-  left: clamp(1.6rem, var(--tip, 0) * 25%, 100% - 0.9rem);
+  bottom: -1px;
+  left: -0.875rem;
   width: 1.75rem;
-  margin-bottom: -1px;
   color: var(--message);
-  pointer-events: none;
-  transform: translate(-50%, var(--up, 0)) scaleX(var(--facing, 1));
+  transform: scaleX(var(--facing, 1));
 }
 .road-pause {
   display: flex;
@@ -685,358 +719,6 @@ body {
   opacity: 0.14;
   transform: scaleX(var(--lead, 0));
   transform-origin: 0 50%;
-}
-
-/* ==========================================================================
-   Try it: two pretend phones running the app (TryIt.tsx). Everything on them
-   is sized in cqw, hundredths of the screen's width, off the app's own
-   screens, so both phones are the same drawing at two sizes.
-   ========================================================================== */
-
-.task {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 2.875rem;
-  padding: 0 1rem 0 0.7rem;
-  border-radius: 14px;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: inset 0 0 0 2.5px currentColor;
-}
-.task-tick {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 2.5px currentColor;
-}
-.task-tick > svg {
-  width: 62%;
-  height: 62%;
-  color: var(--on-ink);
-  scale: 0;
-  transition: scale 0.35s cubic-bezier(0.34, 1.9, 0.5, 1);
-}
-.task[data-done="true"] .task-tick {
-  background: var(--ink);
-}
-.task[data-done="true"] .task-tick > svg {
-  scale: 1;
-}
-@media (min-width: 64rem) {
-  .task {
-    align-items: flex-start;
-    gap: 1.1rem;
-    width: 100%;
-    padding: 1.15rem 0 1.25rem;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .task-tick {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .task:hover .task-tick {
-    animation: btn-hop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
-  }
-}
-
-.mock {
-  aspect-ratio: 0.468;
-  padding: 0.55rem;
-  border-radius: 3.1rem;
-  background: var(--phone);
-}
-.mock-yours {
-  width: min(20rem, 33svh, 62vw);
-  scroll-margin-block: 3.5rem;
-}
-.mock-theirs {
-  width: min(12.5rem, 20.5svh, 40vw);
-  padding: 0.36rem;
-  border-radius: 1.95rem;
-}
-/* Sideways, a phone sized to the screen's height would be too small to use. */
-@media (orientation: landscape) and (max-height: 31rem) {
-  .mock-yours {
-    width: 15rem;
-  }
-  .mock-theirs {
-    width: 9.5rem;
-  }
-}
-.mock-screen {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 2.6rem;
-  color: var(--on-screen);
-  container-type: inline-size;
-  font-weight: 450;
-}
-.mock-theirs .mock-screen {
-  border-radius: 1.62rem;
-}
-.mock-status {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4.6cqw 8cqw 0 11cqw;
-  font-size: 4.3cqw;
-  font-weight: 700;
-}
-.mock-status svg {
-  width: 5cqw;
-  height: 5cqw;
-}
-.mock-island {
-  position: absolute;
-  left: 50%;
-  top: 3.4cqw;
-  width: 29cqw;
-  height: 7.6cqw;
-  border-radius: 9cqw;
-  background: var(--island);
-  translate: -50% 0;
-}
-.mock-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 5cqw 4cqw 0;
-}
-/* Glass, as the app's buttons are. */
-.mock-round,
-.mock-field,
-.mock-who > span:last-child {
-  background: color-mix(in srgb, var(--bubble-in) 46%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-screen) 15%, transparent);
-}
-.mock-round {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 12.4cqw;
-  height: 12.4cqw;
-  border-radius: 99px;
-  font-size: 5.4cqw;
-  transition:
-    background 0.2s,
-    color 0.2s,
-    scale 0.2s;
-}
-button.mock-round:not(:disabled) {
-  cursor: pointer;
-}
-button.mock-round:not(:disabled):active {
-  scale: 0.88;
-}
-.mock-round[data-ready="true"] {
-  background: var(--bubble-out);
-  color: #fff;
-}
-.mock-who {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-weight: 700;
-}
-.mock-who > span:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 17cqw;
-  height: 17cqw;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--on-screen) 11%, var(--bubble-in));
-  font-size: 4.6cqw;
-}
-.mock-who > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 1cqw;
-  margin-top: -2.4cqw;
-  padding: 1.1cqw 3.6cqw;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--bubble-in) 88%, transparent);
-  font-size: 4.4cqw;
-}
-.mock-who svg {
-  width: 3cqw;
-  opacity: 0.55;
-}
-
-.mock-thread {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2.2cqw;
-  min-height: 0;
-  margin-top: 1.5cqw;
-  padding: 0 3.4cqw 3cqw;
-  overflow: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mock-thread {
-    scroll-behavior: smooth;
-  }
-}
-/* Older lines fade out under the header. */
-.mock-thread[data-full="true"] {
-  -webkit-mask-image: linear-gradient(transparent, #000 9%);
-  mask-image: linear-gradient(transparent, #000 9%);
-}
-.mock-day {
-  align-self: center;
-  margin: 1cqw 0 1.4cqw;
-  padding: 1cqw 3.2cqw;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--on-screen) 8%, transparent);
-  font-size: 3.3cqw;
-  font-weight: 600;
-  opacity: 0.72;
-}
-.mock-line {
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.mock-line[data-mine="true"] {
-  align-items: flex-end;
-}
-.mock-bubble {
-  max-width: 82%;
-  padding: 2.5cqw 3.9cqw;
-  border-radius: 1.3cqw 5.6cqw 5.6cqw;
-  background: var(--bubble-in);
-  font-size: 4.75cqw;
-  line-height: 1.28;
-  text-align: left;
-  overflow-wrap: anywhere;
-  transform-origin: 0 0;
-  animation: bubble-in 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-.mock-line[data-mine="true"] > .mock-bubble {
-  border-radius: 5.6cqw 1.3cqw 5.6cqw 5.6cqw;
-  background: var(--bubble-out);
-  color: #fff;
-  transform-origin: 100% 0;
-}
-button.mock-bubble {
-  cursor: pointer;
-}
-.mock-bubble small {
-  display: block;
-  margin-top: 0.6cqw;
-  font-size: 3.4cqw;
-  opacity: 0.72;
-}
-@keyframes bubble-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.05, 0.96);
-  }
-  100% {
-    transform: none;
-  }
-}
-.mock-tick {
-  margin-top: 0.8cqw;
-  font-size: 4cqw;
-  color: color-mix(in srgb, var(--on-screen) 42%, transparent);
-}
-.mock-tick[data-status="read"] {
-  color: #1f7ae0;
-}
-.mock-menu {
-  display: flex;
-  align-items: center;
-  gap: 2.4cqw;
-  margin-top: 1.6cqw;
-  padding: 2.9cqw 4.2cqw;
-  border-radius: 4.2cqw;
-  background: var(--bubble-in);
-  color: var(--danger);
-  font-size: 4.5cqw;
-  font-weight: 600;
-  cursor: pointer;
-  transform-origin: 90% 0;
-  animation: bubble-in 0.28s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-.mock-typing {
-  display: flex;
-  gap: 1.3cqw;
-  width: fit-content;
-  padding-block: 4.1cqw;
-}
-.mock-typing > span {
-  width: 1.9cqw;
-  height: 1.9cqw;
-  border-radius: 99px;
-  background: currentColor;
-  opacity: 0.55;
-  animation: typing 0.9s ease-in-out infinite;
-}
-.mock-typing > span:nth-child(2) {
-  animation-delay: 0.13s;
-}
-.mock-typing > span:nth-child(3) {
-  animation-delay: 0.26s;
-}
-@keyframes typing {
-  30% {
-    transform: translateY(-1.7cqw);
-  }
-  60% {
-    transform: none;
-  }
-}
-.mock-composer {
-  display: flex;
-  align-items: center;
-  gap: 2cqw;
-  padding: 0 3.2cqw 6cqw;
-}
-.mock-field {
-  flex: 1;
-  min-width: 0;
-  height: 12.4cqw;
-  padding: 0 4.4cqw;
-  border-radius: 99px;
-  font-size: 4.75cqw;
-}
-.mock-field::placeholder {
-  color: color-mix(in srgb, var(--on-screen) 52%, transparent);
-}
-/* Under 16px, iPhones zoom the page in on a field you tap. */
-@media (pointer: coarse) {
-  .mock-field {
-    font-size: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mock-bubble,
-  .mock-menu,
-  .mock-typing > span {
-    animation: none;
-  }
 }
 
 /* ==========================================================================
@@ -1445,6 +1127,11 @@ button.mock-bubble {
 
 /* How far along you are: a line that fills as you scroll, with the rabbit
    hopping on its end, and the four things it passes. */
+.step-rail {
+  position: absolute;
+  inset: auto 0 100%;
+  transform: translate(calc(var(--done, 0) * 100%), var(--up, 0));
+}
 .step {
   display: block;
   width: 100%;

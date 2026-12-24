@@ -1,9 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useState, useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
-import { usePrefersReducedMotion } from "./motion";
 
 /* The page is light unless you ask for dark. The choice is set on <html> by
    the inline script in layout.tsx before the first paint, so there is no
@@ -31,10 +29,12 @@ export default function ThemeToggle() {
     readTheme,
     (): Theme => "light",
   );
-  const reduce = usePrefersReducedMotion();
+  // Only a switch you made yourself is animated, not the one on arrival.
+  const [pressed, setPressed] = useState(false);
   const next: Theme = theme === "dark" ? "light" : "dark";
 
   const toggle = () => {
+    setPressed(true);
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem(THEME_KEY, next);
@@ -53,22 +53,9 @@ export default function ThemeToggle() {
       title={next === "dark" ? "Dark mode" : "Light mode"}
       className="btn tab min-h-11! w-11 rounded-xl! px-0!"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={theme}
-          initial={reduce ? false : { y: 16, opacity: 0 }}
-          animate={{ y: [null, -4, 0], opacity: 1 }}
-          exit={reduce ? undefined : { y: 16, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="flex"
-        >
-          {theme === "dark" ? (
-            <MoonIcon weight="fill" className="h-4.5 w-4.5" />
-          ) : (
-            <SunIcon weight="fill" className="h-4.5 w-4.5" />
-          )}
-        </motion.span>
-      </AnimatePresence>
+      <span key={theme} className={`flex ${pressed ? "theme-in" : ""}`}>
+        {theme === "dark" ? <MoonIcon weight="fill" className="h-4.5 w-4.5" /> : <SunIcon weight="fill" className="h-4.5 w-4.5" />}
+      </span>
     </button>
   );
 }

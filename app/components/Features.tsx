@@ -1,23 +1,21 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useInView } from "motion/react";
 import HopWords from "./HopWords";
 import { SectionLava } from "./LavaCanvas";
+import { useInView } from "./motion";
 import Pocket from "./Pocket";
-import TryIt from "./TryIt";
 import WorldCanvas from "./WorldCanvas";
 import type { Scene } from "./world/World";
 
 /* ==========================================================================
-   Features: the app itself, to try, then one point at a time. Each shows the
-   thing happening rather than describing it.
+   Features, one point at a time. Each shows the thing happening rather than
+   describing it.
    ========================================================================== */
 
 export function FeaturesChapter() {
   return (
     <section id="features" aria-labelledby="features-title">
-      <TryIt />
       <SignUp />
       <div className="grid lg:grid-cols-2">
         <OnThePhone />
@@ -43,7 +41,9 @@ function SignUp() {
   return (
     <div className="ground ground-lava gutter overflow-hidden py-20 sm:py-28 lg:py-36">
       <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[1.5fr_1fr] lg:items-end">
-        <h3 className="t-display max-w-[11ch]">One text message. That’s the sign-up.</h3>
+        <h2 id="features-title" className="t-display max-w-[11ch]">
+          One text message. That’s the sign-up.
+        </h2>
         <p className="t-lead max-w-[38ch] lg:pb-2">
           Your number is your identity. Verify it once by SMS and the server signs a certificate for your keys. No
           password, no email, no profile to fill in.
@@ -118,8 +118,8 @@ const deliveryHeight = () => (window.innerWidth >= 1024 ? 420 : window.innerWidt
 function DirectSwitch() {
   const [on, setOn] = useState(true);
   return (
-    <div className="ground relative flex flex-col justify-between overflow-hidden pt-20 lg:pt-28">
-      <WorldCanvas scenes={DELIVERY} scene={on ? 0 : 1} rabbit={1.45} stage={deliveryHeight} />
+    <div className="ground relative isolate flex flex-col justify-between overflow-hidden pt-20 lg:pt-28">
+      <WorldCanvas scenes={DELIVERY} scene={on ? 0 : 1} lava rabbit={1.45} stage={deliveryHeight} />
       <div className="pointer-events-none relative px-[max(1.25rem,4.4vw)] lg:pl-[4vw]">
         <h3 className="t-title max-w-[11ch]">Every switch says what it costs.</h3>
         <div className="mt-8 flex items-center gap-5">

@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "motion/react";
-import { usePrefersReducedMotion } from "./motion";
-import { leanPage } from "./world/lava";
+import { useInView, usePrefersReducedMotion } from "./motion";
+import { claimPage } from "./world/lava";
 
 /* ==========================================================================
    Keys: instead of describing a key change, let the visitor cause one.
@@ -64,11 +63,12 @@ export function KeysChapter() {
   const here = useInView(section, { amount: 0.05 });
   const alert = state === "changed" || state === "scanning";
   const status = STATUS[state];
-  const tone = !here ? "home" : alert ? "warm" : state === "reverified" ? "teal" : "home";
+  const tone = !here ? null : alert ? "warm" : state === "reverified" ? "teal" : null;
   useEffect(() => {
-    leanPage(tone, press.current.x, press.current.y);
+    claimPage(section, tone, press.current.x, press.current.y);
     press.current = {};
   }, [tone]);
+  useEffect(() => () => claimPage(section, null), []);
 
   return (
     <section

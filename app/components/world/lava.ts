@@ -55,6 +55,8 @@ export class Lava {
   private over = layer();
   private palettes = {} as Record<Tone, Palette>;
   private floods: { tone: Tone; x: number; y: number; start: number }[] = [];
+  private born = performance.now();
+  private painted = -Infinity;
   private give = BLOBS.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, swell: 0, vs: 0 }));
 
   constructor(
@@ -62,7 +64,11 @@ export class Lava {
     private tone: Tone = "home",
     /** Held at one moment, for people who asked for less motion. */
     private still = false,
+    /** Where it is shown, to paint straight onto; without one, `draw` copies
+        it to wherever it is wanted. */
+    target?: HTMLCanvasElement,
   ) {
+    if (target) this.under = { canvas: target, ctx: target.getContext("2d", { alpha: false })! };
     this.readColors();
   }
 
@@ -90,6 +96,7 @@ export class Lava {
       dusk: lean("dusk"),
       night: lean("night"),
     };
+    this.painted = -Infinity;
   }
 
   resize(W: number, H: number) {
@@ -99,14 +106,17 @@ export class Lava {
       canvas.width = Math.max(24, Math.ceil(this.W / COARSE));
       canvas.height = Math.max(24, Math.ceil(this.H / COARSE));
     }
+    this.painted = -Infinity;
   }
 
   /** Lean towards a colour, spreading from a point (the middle if none). */
   flood(tone: Tone, x = this.W / 2, y = this.H / 2) {
     const now = this.floods[this.floods.length - 1]?.tone ?? this.tone;
     if (tone === now) return;
-    if (this.still) {
+    // Asked for before anyone has seen it: that is simply the colour it has.
+    if (this.still || performance.now() - this.born < 400) {
       this.tone = tone;
+      if (this.still) this.paint(); // nothing else would
       return;
     }
     this.floods.push({ tone, x, y, start: performance.now() });
@@ -156,16 +166,18 @@ export class Lava {
     return Math.min(1, (performance.now() - start) / 1000 / FLOOD_TIME);
   }
 
-  draw(ctx: CanvasRenderingContext2D, x = 0, y = 0, w = this.W, h = this.H) {
+  /** Paint how it looks now. */
+  paint() {
     const { under, over } = this;
-    this.paint(under.ctx, this.palettes[this.tone]);
+    this.painted = performance.now();
+    this.fill(under.ctx, this.palettes[this.tone]);
     for (const flood of this.floods) {
       const c = over.ctx;
       const scale = over.canvas.width / this.W;
       const u = 1 - Math.pow(1 - this.spread(flood.start), 2.4);
       const soft = Math.max(this.W, this.H) * 0.28;
       const radius = u * (Math.hypot(this.W, this.H) + soft);
-      this.paint(c, this.palettes[flood.tone]);
+      this.fill(c, this.palettes[flood.tone]);
       c.save();
       c.globalCompositeOperation = "destination-in";
       const edge = c.createRadialGradient(
@@ -183,9 +195,13 @@ export class Lava {
       c.restore();
       under.ctx.drawImage(over.canvas, 0, 0);
     }
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(under.canvas, x, y, w, h);
+  }
+
+  /** Copy it into a drawing. It moves slowly enough to be painted afresh only
+      twenty times a second, however often it is copied. */
+  draw(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+    if (performance.now() - this.painted > 50) this.paint();
+    ctx.drawImage(this.under.canvas, x, y, w, h);
   }
 
   private get time() {
@@ -201,7 +217,7 @@ export class Lava {
     };
   }
 
-  private paint(ctx: CanvasRenderingContext2D, { base, blobs, alpha, veil }: Palette) {
+  private fill(ctx: CanvasRenderingContext2D, { base, blobs, alpha, veil }: Palette) {
     const { width, height } = ctx.canvas;
     const scale = width / this.W;
     const unit = Math.min(this.W, this.H) * scale;
@@ -228,23 +244,38 @@ export class Lava {
   }
 }
 
-/* ---------------- The page's own lava, and who sets its colour ------------ */
+/* ---------------- The page's own lava, and who sets its colour ------------
+
+   There is one lava behind the whole page, and most sections simply stand on
+   it. A section that wants a colour claims it while it is on screen; the last
+   to claim gets it, and with no claims left it goes back to its own colours. */
 
 type Lean = { tone: Tone; x?: number; y?: number };
-const listeners = new Set<(lean: Lean) => void>();
+type PageLava = { lean: (lean: Lean) => void; push: (x: number, y: number, power: number) => void };
+const claims = new Map<object, Tone>();
+const lavas = new Set<PageLava>();
 let pageTone: Tone = "home";
 export const currentPageTone = () => pageTone;
 
-/** Lean the lava behind the whole page towards a colour, from a point in the
-    window. */
-export function leanPage(tone: Tone, x?: number, y?: number) {
-  pageTone = tone;
-  listeners.forEach((tell) => tell({ tone, x, y }));
+/** Ask for a colour behind the page (or, with null, let go of it), spreading
+    from a point in the window. */
+export function claimPage(owner: object, tone: Tone | null, x?: number, y?: number) {
+  claims.delete(owner);
+  if (tone) claims.set(owner, tone);
+  const next = [...claims.values()].at(-1) ?? "home";
+  if (next === pageTone) return;
+  pageTone = next;
+  lavas.forEach((lava) => lava.lean({ tone: next, x, y }));
 }
 
-export function onLeanPage(tell: (lean: Lean) => void) {
-  listeners.add(tell);
+/** Something lands on the page's lava, at a point in the window. */
+export function pushPage(x: number, y: number, power: number) {
+  lavas.forEach((lava) => lava.push(x, y, power));
+}
+
+export function onPage(lava: PageLava) {
+  lavas.add(lava);
   return () => {
-    listeners.delete(tell);
+    lavas.delete(lava);
   };
 }

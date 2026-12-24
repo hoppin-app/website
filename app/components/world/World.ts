@@ -19,7 +19,7 @@ import { Hopper, Spring, onThemeChange, runWhileVisible, type Point } from "./ra
 
 export type { Tone };
 export type PhoneId = "you" | "alex" | "a" | "b" | "c" | "d" | "e";
-/** "den" is the relay's burrow; "edge" is just off the left of the picture. */
+/** "den" is the big locker at the relay; "edge" is just off the left of the picture. */
 export type Stop = PhoneId | "den" | "edge";
 
 export type View = {
@@ -37,6 +37,13 @@ export type View = {
   lift: number;
 };
 export type Spot = { x: number; top: number; w: number };
+
+/** What the scene stands on, which it colours and dents. In the canvas's own
+    pixels. */
+export type Ground = {
+  flood: (tone: Tone, x: number, y: number) => void;
+  push: (x: number, y: number, power: number) => void;
+};
 
 export type Scene = {
   tone: Tone;
@@ -69,7 +76,6 @@ type Phone = {
 };
 
 const IDS: PhoneId[] = ["a", "b", "c", "d", "e", "you", "alex"];
-const TONES: Tone[] = ["home", "pink", "teal", "blue", "lilac", "warm", "dusk", "night"];
 const WHITE = "#ffffff";
 const TRAIL_LIFE = 2.4;
 
@@ -90,8 +96,9 @@ export class World {
       height to itself (`stage`). */
   private above = 0;
   private view: View = { W: 1, H: 1, floor: 1, wide: true, unit: 1, left: 0, span: 1, lift: 1 };
-  private shades = {} as Record<Tone, string>;
-  private sky = { sun: "#ff9d2e", moon: WHITE, den: WHITE, off: "#35313b" };
+  private shades = { pink: "", teal: "", blue: "" };
+  private sky = { sun: "#ff9d2e", moon: WHITE, off: "#35313b" };
+  private lockers = { wall: WHITE, hole: "#f0cdb4" };
   private message = "#141014";
   private frame = "#141014";
   private island = "#141014";
@@ -102,12 +109,17 @@ export class World {
   private font = "sans-serif";
 
   private index = 0;
-  private lava: Lava;
   /** What the phones' screens show: the app's own background. */
   private wallpaper: Lava;
   private phones: Phone[];
   private roads = { house: new Spring(0, 90, 15), globe: new Spring(0, 90, 15), mesh: new Spring(0, 90, 15), relay: new Spring(0, 90, 15) };
-  private den = new Spring(1, 160, 16);
+  /** The relay is a wall of lockers, as at a station; the message gets the big
+      one in the middle. aim() measures it to fit between the phones. */
+  private wall = { x: 0, w: 1, top: 0, gap: 5, size: 17, head: 30, rows: 1, side: 1, door: { w: 1, h: 1 }, small: 1 };
+  /** That locker's door, 0 open to 1 shut, and the padlock on it. */
+  private door = new Spring(1, 240, 21);
+  private seal = new Spring(0, 300, 15);
+  private leftAt = -9;
   private rabbit = new Hopper();
   private at: Stop | null = null;
   private pause = 0.9;
@@ -122,11 +134,10 @@ export class World {
   constructor(
     private canvas: HTMLCanvasElement,
     private scenes: Scene[],
-    private options: { floor?: number; still?: boolean; start?: number; rabbit?: number; beside?: boolean; stage?: (width: number) => number } = {},
+    private options: { floor?: number; still?: boolean; start?: number; rabbit?: number; beside?: boolean; stage?: (width: number) => number; ground?: Ground } = {},
   ) {
     this.ctx = canvas.getContext("2d")!;
     this.index = options.start ?? 0;
-    this.lava = new Lava(document.documentElement, this.scene.tone, options.still);
     this.wallpaper = new Lava(document.documentElement, "home", options.still);
     this.wallpaper.resize(180, 390);
     this.phones = IDS.map((id) => ({
@@ -166,7 +177,6 @@ export class World {
     this.cleanup.push(
       () => resizing.disconnect(),
       onThemeChange(() => {
-        this.lava.readColors();
         this.wallpaper.readColors();
         this.readColors();
         this.draw();
@@ -199,10 +209,10 @@ export class World {
     if (index === this.index) return;
     this.index = index;
     const { rabbit, view } = this;
-    this.lava.flood(this.scene.tone, rabbit.visible ? rabbit.x : view.W / 2, (rabbit.visible ? rabbit.y : view.floor) + this.above);
+    this.options.ground?.flood(this.scene.tone, rabbit.visible ? rabbit.x : view.W / 2, (rabbit.visible ? rabbit.y : view.floor) + this.above);
     this.night = 0;
     this.hour = SENT;
-    this.den.to = 1;
+    this.leftAt = -9;
     for (const phone of this.phones) {
       phone.off = false;
       phone.bubble.to = 0;
@@ -224,11 +234,6 @@ export class World {
       this.at = null;
       this.pause = 0.5;
     }
-  }
-
-  /** The cursor moving over it drags the lava along. */
-  stir(x: number, y: number, dx: number, dy: number) {
-    this.lava.stir(x, y, dx, dy);
   }
 
   /** Is there something to tap at this point of the canvas? */
@@ -267,7 +272,6 @@ export class World {
     const wide = W / H > 1.1;
     const half = !!this.options.beside && wide && H < 500;
     const [left, span] = half ? [W * 0.45, W * 0.55] : [0, W];
-    this.lava.resize(W, height);
     this.view = {
       W,
       H,
@@ -283,6 +287,7 @@ export class World {
   /** Send every phone and road to where this scene wants them. */
   private aim() {
     const spots = this.scene.phones(this.view);
+    if (this.scene.road === "relay" && spots.you && spots.alex) this.measureWall(spots.you, spots.alex);
     for (const phone of this.phones) {
       const spot = spots[phone.id];
       if (spot) {
@@ -302,16 +307,29 @@ export class World {
     return (this.options.rabbit ?? 1) * (wide ? Math.min(118, H * 0.125) : Math.min(84, W * 0.165));
   }
 
-  /** The relay's hill: middle, half its width, its top, and its door. */
-  private hill() {
-    const { H, floor, wide, left, span, lift } = this.view;
-    const door = this.rabbitHeight * 1.32;
-    return {
-      x: left + span * (wide ? 0.5 : 0.47),
-      half: span * (wide ? 0.21 : 0.29),
-      top: floor - H * (this.scene.quick ? 0.52 : wide ? 0.34 : 0.25 * lift),
-      door,
-    };
+  /** Lockers between the two phones: one big enough for the rabbit, and as many
+      smaller ones around it as there is room for. */
+  private measureWall(you: Spot, alex: Spot) {
+    const { H, floor, wide } = this.view;
+    const from = you.x + you.w / 2;
+    const to = alex.x - alex.w / 2;
+    const big = this.rabbitHeight;
+    const gap = Math.max(4, big * 0.07);
+    const door = { w: big * 1.16, h: big * 1.22 };
+    const room = to - from - big * 0.5 - door.w - gap * 2;
+    const count = room >= 4 * (door.w * 0.8 + gap) ? 2 : 1;
+    const side = Math.max(door.w * 0.3, Math.min(door.w * 0.8, room / 2 / count - gap));
+    const small = door.w * 0.46;
+    const rows = wide && H >= 500 ? 2 : 1;
+    const size = wide ? Math.max(17, H * 0.032) : 16;
+    const head = size * (this.roomy ? 2.75 : 1.85);
+    const w = door.w + gap * 2 + count * 2 * (side + gap);
+    this.wall = { x: (from + to) / 2, w, top: floor - gap - door.h - rows * (small + gap) - head, gap, size, head, rows, side, door, small };
+  }
+
+  /** Room for a second line on the lockers. */
+  private get roomy() {
+    return this.view.wide && this.view.H > 480;
   }
 
   private globe() {
@@ -322,7 +340,7 @@ export class World {
 
   private point(stop: Stop): Point {
     const { floor } = this.view;
-    if (stop === "den") return { x: this.hill().x, y: floor - 6 };
+    if (stop === "den") return { x: this.wall.x, y: floor - this.wall.gap * 1.3 };
     if (stop === "edge") return { x: -this.rabbitHeight, y: floor };
     const phone = this.phone(stop);
     return { x: phone.x.x, y: phone.top.x + phone.dip.x };
@@ -345,7 +363,7 @@ export class World {
     if (stop === "edge") return;
     const p = this.point(stop);
     this.rings.push({ ...p, t: 0 });
-    this.lava.push(p.x, p.y + this.above, 0.42);
+    this.options.ground?.push(p.x, p.y + this.above, 0.42);
     if (stop === "den") return;
     const phone = this.phone(stop);
     phone.dip.v += 230;
@@ -369,7 +387,6 @@ export class World {
       }
       // Out of your phone: from inside it, up over its top edge.
       this.phone(start as PhoneId).bubble.to = 0;
-      this.den.to = 1;
       if (scene.road === "relay") {
         this.night = 0;
         this.hour = SENT;
@@ -417,7 +434,7 @@ export class World {
       this.pause = 0.4;
       return;
     }
-    if (from === "den") this.den.to = 0; // collected, so the relay forgets it
+    if (from === "den") this.leftAt = this.time;
     this.leap(next);
     if (next === last || next === "den") this.pause = 0.12;
   }
@@ -434,7 +451,7 @@ export class World {
       height = clear(globe.y - globe.r, 0.75);
       time = 1.5;
     } else if (scene.road === "relay" && this.at !== "den" && next !== "den") {
-      height = clear(this.hill().top, 0.6); // straight over the relay
+      height = clear(this.wall.top, 0.5); // straight over the relay
       time = 1.15;
     } else if (scene.road === "relay") {
       height = Math.max(height, Math.abs(b.y - a.y) * 0.5 + this.rabbitHeight);
@@ -456,9 +473,15 @@ export class World {
       p.lock.step(dt);
     }
     Object.values(this.roads).forEach((s) => s.step(dt));
-    this.den.step(dt);
+    // The door stands open for the message to come and go, and is locked while
+    // it is in there.
+    const inside = this.at === "den" && this.rabbit.free;
+    const passing = (this.at === "den" && (!inside || this.night > 0.95)) || this.time - this.leftAt < 0.7;
+    this.door.to = passing ? 0 : 1;
+    this.seal.to = inside && !passing && this.door.x > 0.8 ? 1 : 0;
+    this.door.step(dt);
+    this.seal.step(dt);
 
-    this.lava.step(dt);
     for (const ring of this.rings) ring.t += dt / 0.7;
     this.rings = this.rings.filter((r) => r.t < 1);
     this.trail = this.trail.filter((d) => this.time - d.born < TRAIL_LIFE);
@@ -474,7 +497,7 @@ export class World {
       else if (this.night === 1) this.hour = Math.min(SENT + 24, this.hour + dt * 1.6);
       if (this.tone !== before) {
         const low = this.orb(before === "night" ? this.hour : SUNSET);
-        this.lava.flood(this.tone, low.x, low.y + this.above);
+        this.options.ground?.flood(this.tone, low.x, low.y + this.above);
       }
     }
 
@@ -496,7 +519,8 @@ export class World {
     this.aim();
     for (const p of this.phones) [p.x, p.top, p.w, p.power].forEach((s) => s.snap());
     Object.values(this.roads).forEach((s) => s.snap());
-    this.den.snap(1);
+    this.door.snap(0);
+    this.seal.snap(0);
     const { route } = this.scene;
     for (const p of this.phones) p.bubble.snap(p.id === route[0] || p.id === route[route.length - 1] ? 1 : 0);
     this.trail = [];
@@ -527,9 +551,10 @@ export class World {
   private readColors() {
     const css = getComputedStyle(this.canvas);
     const read = (name: string) => css.getPropertyValue(name).trim();
-    for (const tone of TONES) this.shades[tone] = read(`--road-${tone}`);
+    this.shades = { pink: read("--road-pink"), teal: read("--road-teal"), blue: read("--road-blue") };
     this.message = read("--message");
-    this.sky = { sun: read("--sun"), moon: read("--moon"), den: read("--den"), off: read("--screen-off") };
+    this.sky = { sun: read("--sun"), moon: read("--moon"), off: read("--screen-off") };
+    this.lockers = { wall: read("--lockers"), hole: read("--locker-hole") };
     this.frame = read("--phone");
     this.island = read("--island");
     this.ink = read("--on-screen");
@@ -547,7 +572,7 @@ export class World {
   private draw() {
     const { ctx, view, message } = this;
     const { W, H } = view;
-    this.lava.draw(ctx, 0, 0, W, H + this.above);
+    ctx.clearRect(0, 0, W, H + this.above);
     ctx.save();
     ctx.translate(0, this.above);
 
@@ -579,7 +604,9 @@ export class World {
         ctx.stroke();
       }
     }
+    if (this.at !== "den") this.drawDoor();
     if (!this.rabbit.behind) this.rabbit.draw(ctx, this.rabbitHeight, message);
+    if (this.at === "den") this.drawDoor();
     ctx.restore();
   }
 
@@ -769,7 +796,7 @@ export class World {
   }
 
   /** Where the sun is at some hour, or, twelve hours on, the moon. Both come up
-      from behind the hill and go down before Alex's phone. */
+      from behind the lockers and go down before Alex's phone. */
   private orb(hour: number) {
     const { H, floor, wide, left, span, lift } = this.view;
     const r = wide ? H * 0.046 : H * 0.03;
@@ -846,44 +873,103 @@ export class World {
     ctx.textBaseline = "alphabetic";
     ctx.font = `800 expanded ${size}px ${this.font}`;
     const line = by.y + by.r * 1.5 + size * 1.25;
-    ctx.globalAlpha = Math.max(0, Math.min(1, (this.hill().top - line) / 14)); // gone before it touches the hill
+    ctx.globalAlpha = Math.max(0, Math.min(1, (this.wall.top - line) / 14)); // gone before it touches the lockers
     ctx.fillText(clock, by.x, line + drop);
     ctx.restore();
   }
 
-  /** Later: a hill with a burrow, and the day going by until Alex is back. */
+  /** How far the lockers still have to come up out of the floor. */
+  private get sunk() {
+    return (1 - this.roads.relay.x) * (this.view.floor - this.wall.top + 60);
+  }
+
+  /** Later: a wall of lockers that keeps the message, and the day going by
+      until Alex is back. Whatever is in the others is locked, too. */
   private drawRelay() {
-    const p = this.roads.relay.x;
-    if (p < 0.01) return;
-    const { ctx, view } = this;
-    const { H, floor, wide } = view;
-    const { x, half, top, door } = this.hill();
-    const drop = (1 - p) * H * 0.8;
-    if (!this.scene.quick) this.drawSky(drop);
+    if (this.roads.relay.x < 0.01) return;
+    const { ctx, view, wall } = this;
+    const { x, w, gap, size, head, rows, side, door, small } = wall;
+    const drop = this.sunk;
+    if (!this.scene.quick && this.scene.road === "relay") this.drawSky(drop);
 
-    ctx.fillStyle = this.shades[this.scene.road === "relay" ? this.tone : "dusk"];
-    ctx.beginPath();
-    ctx.moveTo(x - half * 1.35, floor + 60);
-    ctx.bezierCurveTo(x - half * 0.85, floor + drop, x - half * 0.75, top + drop, x, top + drop);
-    ctx.bezierCurveTo(x + half * 0.75, top + drop, x + half * 0.85, floor + drop, x + half * 1.35, floor + 60);
-    ctx.fill();
-
-    const open = Math.max(0, this.den.x);
-    ctx.fillStyle = this.sky.den;
-    ctx.beginPath();
-    ctx.ellipse(x, floor + drop, door * 0.72 * Math.min(1, open * 1.2), door * open, 0, Math.PI, 0);
+    const left = x - w / 2;
+    const top = wall.top + drop;
+    const foot = view.floor + drop;
+    ctx.fillStyle = this.lockers.wall;
+    this.box(left, top, w, foot - top + 60, gap * 2.2);
     ctx.fill();
 
     ctx.fillStyle = this.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    const size = wide ? Math.max(18, H * 0.034) : 17;
-    const label = floor - door - size * (wide ? 1.55 : 0.75) + drop;
     ctx.font = `850 expanded ${size}px ${this.font}`;
-    ctx.fillText("Relay", x, label);
-    if (wide && H > 480) {
-      ctx.font = `550 ${size * 0.52}px ${this.font}`;
-      ctx.fillText(open > 0.5 && this.at === "den" ? "Holding 1 sealed message" : "Holding nothing", x, label + size * 0.85);
+    ctx.fillText("Relay", x, top + size * 1.38);
+    if (this.roomy) {
+      ctx.font = `550 ${size * 0.54}px ${this.font}`;
+      ctx.fillText(this.seal.x > 0.5 ? "Holding your sealed message" : "Holding nothing of yours", x, top + size * 2.15);
     }
+
+    // The small doors, as one shape: the same frosted glass as a stranger's phone.
+    const count = Math.round((w - door.w - gap * 2) / 2 / (side + gap));
+    const doors: { x: number; y: number; w: number; h: number; locked: boolean }[] = [];
+    for (let row = 0; row <= rows; row++) {
+      const h = row === 0 ? door.h : small;
+      const y = foot - gap - door.h - row * (small + gap);
+      let at = left + gap;
+      for (let i = -count; i <= count; i++) {
+        const width = i === 0 ? door.w : side;
+        if (row > 0 || i !== 0) doors.push({ x: at, y, w: width, h, locked: (i * 7 + row * 5 + 20) % 4 < 2 });
+        at += width + gap;
+      }
+    }
+    ctx.save();
+    ctx.beginPath();
+    for (const d of doors) ctx.roundRect(d.x, d.y, d.w, d.h, gap * 1.1);
+    ctx.clip();
+    this.wallpaper.draw(ctx, left, top + head, w, foot - top - head);
+    ctx.fillStyle = this.frost;
+    ctx.fillRect(left, top, w, foot - top);
+    ctx.restore();
+    for (const d of doors) {
+      const lock = Math.min(d.w, d.h, small) * 0.34;
+      if (d.locked) this.drawLock(d.x + d.w / 2, d.y + d.h / 2 - lock * 0.085, lock);
+      else this.drawHandle(d.x + d.w, d.y + d.h / 2, 0.4);
+    }
+
+    ctx.fillStyle = this.lockers.hole;
+    this.box(x - door.w / 2, foot - gap - door.h, door.w, door.h, gap * 1.1);
+    ctx.fill();
+  }
+
+  /** On a door that isn't locked, just inside its right edge. */
+  private drawHandle(right: number, y: number, alpha: number) {
+    const { ctx, wall } = this;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.ink;
+    this.box(right - wall.gap * 2, y - wall.gap * 0.9, wall.gap * 0.6, wall.gap * 1.8, wall.gap);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /** The big locker's door, hinged on the left. The rabbit shows through it. */
+  private drawDoor() {
+    if (this.roads.relay.x < 0.01) return;
+    const { ctx, view, wall } = this;
+    const { x, gap, door } = wall;
+    const left = x - door.w / 2;
+    const top = view.floor + this.sunk - gap - door.h;
+    const shut = Math.max(0.07, Math.min(1, this.door.x));
+    ctx.save();
+    this.box(left, top, door.w * shut, door.h, gap * 1.1);
+    ctx.clip();
+    ctx.globalAlpha = 0.45;
+    this.wallpaper.draw(ctx, left, top, door.w, door.h);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = this.frost;
+    ctx.fillRect(left, top, door.w, door.h);
+    ctx.restore();
+    const lock = door.w * 0.3 * Math.max(0, this.seal.x);
+    if (lock > 1) this.drawLock(x, top + door.h * 0.5, lock);
+    else if (shut > 0.5) this.drawHandle(left + door.w * shut, top + door.h * 0.5, 0.4);
   }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { HopMark } from "./HopMark";
 import { usePrefersReducedMotion } from "./motion";
 
@@ -20,10 +19,9 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
   const [active, setActive] = useState(0);
   const [back, setBack] = useState(false);
   const reduce = usePrefersReducedMotion();
-  const { scrollY } = useScroll();
 
   // Chapter tops, read only when the layout changes. The scroll handler works
-  // from these and scrollY alone: reading layout there forced a reflow per frame.
+  // from these and window.scrollY alone: reading layout there forced a reflow per frame.
   const tops = useRef<number[]>([]);
 
   const measure = useCallback(() => {
@@ -39,7 +37,10 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
     });
   }, []);
 
-  useMotionValueEvent(scrollY, "change", measure);
+  useEffect(() => {
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => window.removeEventListener("scroll", measure);
+  }, [measure]);
 
   // First reading once laid out (a reload can land mid-page), then again
   // whenever the page changes size.
@@ -66,17 +67,13 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
   return (
     <nav aria-label="Chapters" className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
       <ol className="tab relative rounded-l-xl py-1">
-        <motion.li
+        <li
           aria-hidden
-          className="pointer-events-none absolute left-0 top-1 flex h-11 w-10 origin-bottom items-center justify-center"
-          initial={false}
-          animate={{ y: active * STEP, scaleY: reduce ? 1 : [null, 1.25, 0.75, 1] }}
-          transition={
-            reduce ? { duration: 0 } : { y: { type: "spring", stiffness: 260, damping: 22 }, scaleY: { duration: 0.45 } }
-          }
+          className="rail-rabbit pointer-events-none absolute left-0 top-1 flex h-11 w-10 items-center justify-center"
+          style={{ translate: `0 ${active * STEP}px` }}
         >
-          <HopMark className="h-5.5 w-5.5" style={{ transform: back ? "scaleX(-1) rotate(-14deg)" : "rotate(14deg)" }} />
-        </motion.li>
+          <HopMark key={active} className="h-5.5 w-5.5" style={{ rotate: back ? "-14deg" : "14deg", scale: back ? "-1 1" : undefined }} />
+        </li>
         {chapters.map((chapter, i) => (
           <li key={chapter.id}>
             <a
