@@ -8,12 +8,12 @@ type RevealProps = {
   delay?: number;
   className?: string;
   as?: "div" | "section" | "li" | "article";
-  /** Merged with the transition delay, for per-card custom properties. */
+  /** Merged with the animation delay, for per-card custom properties. */
   style?: React.CSSProperties;
 };
 
 /**
- * Fades content up once as it enters the viewport.
+ * Hops content in once as it enters the viewport (.reveal in globals.css).
  *
  * The hidden state is applied imperatively on mount rather than rendered, so
  * the server HTML is fully visible: if JavaScript never runs, the page still
@@ -34,13 +34,9 @@ export default function Reveal({
 
     if (!node || typeof IntersectionObserver === "undefined") return;
 
-    // Arm the animation only once we know scripting works. Suppressing the
-    // transition for this frame stops the element from fading *out* first —
-    // ref callbacks run in the commit phase, so nothing is painted visible.
-    node.style.transition = "none";
+    // Arm the animation only once we know scripting works. Ref callbacks run
+    // in the commit phase, so nothing is painted visible first.
     node.dataset.visible = "false";
-    void node.offsetHeight;
-    node.style.transition = "";
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -59,7 +55,7 @@ export default function Reveal({
     <Tag
       ref={attach}
       className={`reveal ${className}`}
-      style={{ ...style, transitionDelay: `${delay}ms` }}
+      style={{ ...style, animationDelay: `${delay}ms` }}
     >
       {children}
     </Tag>

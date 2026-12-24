@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 export default function AccessibilityPage() {
   return (
     <LegalShell
+      tone="pink"
       title="Accessibility"
       intro="hoppin should work for everyone who wants to use it. Here is what it supports today, where it falls short, and how to tell us."
       showUpdated={false}

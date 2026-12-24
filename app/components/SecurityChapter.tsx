@@ -1,27 +1,18 @@
 "use client";
 
+import { SectionLava } from "./LavaCanvas";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  ArrowCounterClockwiseIcon,
-  ArrowUpRightIcon,
-  CheckCircleIcon,
-  LockSimpleIcon,
-  ProhibitIcon,
-} from "@phosphor-icons/react";
-import Reveal from "./Reveal";
-import { REPO_URL } from "./SiteFooter";
-import { useStoryMotion } from "./StoryParts";
+import { REPO_URL } from "../site";
 
 /* ==========================================================================
    Security: the claims, and a way to check the main one yourself.
 
-   The card seals whatever you type with real AES-256-GCM, in your browser,
+   The page seals whatever you type with real AES-256-GCM, in your browser,
    through the Web Crypto API: the key comes from a random secret run through
    HKDF-SHA256, the way the app derives its message keys (the secret stands in
-   for the X25519 agreement between two phones). Change one byte and opening
-   it fails, because the 16-byte tag no longer matches: that is the whole
-   "anything altered on the way is caught and thrown away" claim, live.
+   for the X25519 agreement between two phones). Press any byte to change it,
+   and opening it fails, because the 16-byte tag no longer matches: that is the
+   whole "anything altered on the way is caught and thrown away" claim, live.
    ========================================================================== */
 
 const SPECS = [
@@ -66,7 +57,7 @@ export function SecurityChapter() {
   const latest = useRef(0);
 
   // Web Crypto only exists in a secure context; without it, makeKey rejects
-  // and the card says so instead.
+  // and the page says so instead.
   useEffect(() => {
     Promise.resolve().then(makeKey).then(setKey, () => setUnsupported(true));
   }, []);
@@ -94,17 +85,16 @@ export function SecurityChapter() {
     return copy;
   })();
 
-  const toggleChange = () => {
-    if (!sealed) return;
-    if (changed !== null) {
-      setChanged(null);
-    } else {
-      // Somewhere in the message itself when there is one, not only the tag.
-      const body = sealed.bytes.length - TAG_BYTES;
-      const span = body > 0 ? body : sealed.bytes.length;
-      setChanged(Math.floor(Math.random() * span));
-    }
+  const change = (index: number | null) => {
+    setChanged(index);
     setResult("sealed");
+  };
+
+  // For the button: somewhere in the message itself, not only the tag.
+  const changeAny = () => {
+    if (!sealed) return;
+    const body = sealed.bytes.length - TAG_BYTES;
+    change(Math.floor(Math.random() * (body > 0 ? body : sealed.bytes.length)));
   };
 
   const open = async () => {
@@ -119,113 +109,80 @@ export function SecurityChapter() {
   };
 
   return (
-    <section
-      id="security"
-      aria-labelledby="security-title"
-      // Extra room at the bottom: the footer is uncovered the moment the page
-      // runs out, so the demo needs space below it to be read in full.
-      className="px-5 pb-44 pt-16 sm:px-8 sm:pb-52 sm:pt-36"
-    >
-      <div className="mx-auto grid max-w-6xl items-start gap-10 sm:gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <Reveal>
-          <p className="t-eyebrow">Security</p>
-          <h2 id="security-title" className="t-title mt-3 max-w-[14ch] text-balance">
-            Encrypted all the way, and open.
-          </h2>
-          <p className="t-lead mt-4 max-w-[42ch] text-pretty max-sm:!text-[15.5px] sm:mt-5">
-            No invented ciphers: hoppin uses Apple’s CryptoKit and algorithms anyone can look up.
-            Every message is sealed and signed, and one that fails a check is dropped, never shown.
-            Nothing is ever sent unencrypted, not even as a fallback.
-          </p>
+    <section id="security" aria-labelledby="security-title" className="ground ground-ink gutter relative isolate overflow-hidden py-24 sm:py-32 lg:py-40">
+      <SectionLava />
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+        <h2 id="security-title" className="t-display max-w-[11ch]">
+          Encrypted all the way, and open.
+        </h2>
+        <p className="t-lead max-w-[42ch] text-muted lg:pb-2">
+          No invented ciphers: hoppin uses Apple’s CryptoKit and algorithms anyone can look up. Every message is sealed
+          and signed, and one that fails a check is dropped, never shown. Nothing is ever sent unencrypted, not even as
+          a fallback.
+        </p>
+      </div>
 
-          {/* A two-column grid on phones; the ruled list from sm up. */}
-          <dl className="mt-6 grid max-w-[440px] grid-cols-2 gap-x-6 gap-y-3 border-y border-hairline py-4 sm:mt-8 sm:grid-cols-1 sm:gap-0 sm:divide-y sm:divide-[var(--border)] sm:py-0">
-            {SPECS.map((spec) => (
-              <div
-                key={spec.label}
-                className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:py-2.5"
-              >
-                <dt className="text-[12.5px] text-muted sm:text-[14px]">{spec.label}</dt>
-                <dd className="font-mono text-[13.5px] font-medium tracking-[-0.01em] sm:text-[14px]">{spec.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="group mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent sm:mt-7"
-          >
-            Read the source
-            <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        </Reveal>
-
-        <Reveal delay={80} className="[overflow-anchor:none]">
-          <div className="card mx-auto w-full max-w-[500px] rounded-[1.5rem] p-4 sm:rounded-[1.75rem] sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[15px] font-semibold tracking-[-0.01em]">Seal a message</p>
-              <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[12px] font-medium text-accent">
-                <LockSimpleIcon weight="bold" className="h-3.5 w-3.5" />
-                Real AES-256-GCM, in your browser
-              </span>
-            </div>
-
-            {unsupported ? (
-              <p className="mt-5 text-[14px] leading-snug text-muted">
-                This browser won’t run Web Crypto here, so the demo can’t seal anything. The app
-                doesn’t depend on it: it uses Apple’s CryptoKit.
-              </p>
-            ) : (
-              <>
-                <label htmlFor="seal-input" className="mt-4 block text-[12.5px] text-muted sm:mt-5">
-                  Write something
-                </label>
-                <div className="mt-2 flex items-center gap-2 rounded-2xl border border-hairline-strong bg-background px-3.5 py-2.5 focus-within:border-accent sm:px-4 sm:py-3">
-                  <input
-                    id="seal-input"
-                    value={text}
-                    maxLength={MAX_CHARS}
-                    onChange={(e) => setText(e.target.value)}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="min-w-0 flex-1 bg-transparent text-[16px] outline-none sm:text-[15px] placeholder:text-faint"
-                    placeholder="Type a message"
-                  />
-                  <span className="shrink-0 font-mono text-[11.5px] text-faint">
-                    {text.length}/{MAX_CHARS}
-                  </span>
-                </div>
-
-                <p className="mt-4 text-[12.5px] text-muted sm:mt-5">What the relay would hold</p>
-                <Bytes bytes={shown} changed={changed} />
-
-                {/* aria-disabled, not disabled: Firefox restores a button's disabled
-                    state on reload, which then no longer matches the server HTML
-                    and breaks hydration. Both handlers already do nothing until
-                    the message is sealed. */}
-                <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
-                  <button type="button" onClick={toggleChange} aria-disabled={!sealed} className="btn btn-quiet group !px-3.5 !py-2 max-sm:!text-[13.5px] ring-1 ring-hairline-strong sm:!px-4">
-                    {changed === null ? (
-                      "Change one byte"
-                    ) : (
-                      <>
-                        <ArrowCounterClockwiseIcon className="h-4 w-4" />
-                        Undo the change
-                      </>
-                    )}
-                  </button>
-                  <button type="button" onClick={open} aria-disabled={!sealed} className="btn btn-ink !px-3.5 !py-2 max-sm:!text-[13.5px] sm:!px-4">
-                    Open it on Alex’s phone
-                  </button>
-                </div>
-
-                <Outcome result={result} opened={opened} />
-              </>
-            )}
+      {unsupported ? (
+        <p className="t-lead mt-16 max-w-[50ch] text-muted">
+          This browser won’t run Web Crypto here, so the demo can’t seal anything. The app doesn’t depend on it: it uses
+          Apple’s CryptoKit.
+        </p>
+      ) : (
+        <div className="mt-16 [overflow-anchor:none] lg:mt-24">
+          <label htmlFor="seal-input" className="text-[1.0625rem] font-bold tracking-[-0.01em]">
+            Write something. It’s sealed right here with real AES-256-GCM.
+          </label>
+          <div className="mt-2 flex items-baseline gap-4 border-b-4 border-foreground">
+            <input
+              id="seal-input"
+              value={text}
+              maxLength={MAX_CHARS}
+              onChange={(e) => setText(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Type a message"
+              className="min-w-0 flex-1 rounded-none! bg-transparent py-2 text-[clamp(1.75rem,1rem+3.4vw,4.25rem)] font-extrabold leading-tight tracking-[-0.04em] outline-none! [font-stretch:120%] placeholder:text-faint"
+            />
+            <span className="shrink-0 font-mono text-[13px] text-faint">
+              {text.length}/{MAX_CHARS}
+            </span>
           </div>
-        </Reveal>
+
+          <p className="mt-10 text-[1.0625rem] font-bold tracking-[-0.01em]">
+            What the relay would hold. Press any byte to change it.
+          </p>
+          <Bytes bytes={shown} changed={changed} dropped={result === "dropped"} onPress={(i) => change(i === changed ? null : i)} />
+
+          <div className="mt-7 grid gap-x-12 gap-y-7 lg:min-h-42 lg:grid-cols-[auto_1fr]">
+            {/* aria-disabled, not disabled: Firefox restores a button's disabled
+                state on reload, which then no longer matches the server HTML
+                and breaks hydration. Both handlers already do nothing until
+                the message is sealed. */}
+            <div className="flex flex-wrap content-start gap-2.5">
+              <button type="button" onClick={open} aria-disabled={!sealed} className="btn btn-ink">
+                Open it on Alex’s phone
+              </button>
+              <button type="button" onClick={changed === null ? changeAny : () => change(null)} aria-disabled={!sealed} className="btn btn-quiet">
+                {changed === null ? "Change one byte" : "Undo the change"}
+              </button>
+            </div>
+            <Outcome result={result} opened={opened} />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-20 lg:mt-32">
+        <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {SPECS.map((spec) => (
+            <div key={spec.label} className="border-t-2 border-hairline-strong py-5 lg:py-7">
+              <dt className="text-[1.0625rem] text-muted">{spec.label}</dt>
+              <dd className="t-head mt-1">{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className="btn btn-quiet mt-8">
+          Read the source
+        </a>
       </div>
     </section>
   );
@@ -233,88 +190,80 @@ export function SecurityChapter() {
 
 /* ---------------- Pieces ------------------------------------------------- */
 
-/** The sealed bytes in hex: the message, then the tag that guards it. */
-function Bytes({ bytes, changed }: { bytes: Uint8Array | null; changed: number | null }) {
+/** The sealed bytes in hex: the message, then (in teal) the tag that guards it.
+    They are pressed with a pointer; the button below does it for everyone else. */
+function Bytes({
+  bytes,
+  changed,
+  dropped,
+  onPress,
+}: {
+  bytes: Uint8Array | null;
+  changed: number | null;
+  dropped: boolean;
+  onPress: (index: number) => void;
+}) {
   const tagFrom = bytes ? bytes.length - TAG_BYTES : 0;
   return (
-    <div className="mt-2 rounded-2xl bg-surface-sunken p-3 sm:p-3.5">
+    <>
       <p className="sr-only">
         {bytes ? `${bytes.length} bytes: ${tagFrom} of sealed message and a ${TAG_BYTES}-byte tag.` : "Sealing…"}
       </p>
-      <p aria-hidden className="flex min-h-[3.2em] flex-wrap gap-x-[0.45em] gap-y-1 font-mono text-[11.5px] leading-snug sm:text-[12.5px]">
-        {bytes
-          ? Array.from(bytes, (byte, i) => (
-              <span
-                key={i}
-                className={`rounded-[4px] ${
-                  i === changed
-                    ? "bg-warn-soft px-0.5 text-warn ring-1 ring-warn/40"
-                    : i >= tagFrom
-                      ? "text-accent"
-                      : "text-foreground/80"
-                }`}
-              >
-                {byte.toString(16).padStart(2, "0")}
-              </span>
-            ))
-          : "…"}
+      <div
+        aria-hidden
+        data-dropped={dropped}
+        className="bytes mt-3 grid min-h-[3.8em] grid-cols-[repeat(auto-fill,minmax(2.3em,1fr))] font-mono text-[clamp(1.15rem,0.75rem+1.8vw,2.75rem)] font-semibold tracking-[-0.05em]"
+      >
+        {bytes &&
+          Array.from(bytes, (byte, i) => (
+            <span
+              key={i}
+              onClick={() => onPress(i)}
+              className={`byte ${i === changed ? "bg-pink! text-[#141014]" : i >= tagFrom ? "text-teal" : ""}`}
+              style={
+                {
+                  "--r": `${((i * 47) % 120) - 60}deg`,
+                  "--dx": `${((i * 31) % 90) - 45}px`,
+                  "--d": `${changed === null ? 0 : Math.min(0.5, Math.abs(i - changed) * 0.014)}s`,
+                } as React.CSSProperties
+              }
+            >
+              {byte.toString(16).padStart(2, "0")}
+            </span>
+          ))}
+      </div>
+      <p aria-hidden className="mt-3 text-[1rem] text-muted">
+        White is your message, sealed. <span className="font-bold text-teal">Teal</span> is the tag that catches any change.
       </p>
-      <p aria-hidden className="mt-3 flex gap-4 text-[11.5px] text-muted">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-foreground/60" />
-          Your message, sealed
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-accent" />
-          Tag: catches any change
-        </span>
-      </p>
-    </div>
+    </>
   );
 }
 
 function Outcome({ result, opened }: { result: Result; opened: string }) {
-  const { reduce } = useStoryMotion();
-  const motionProps = {
-    initial: reduce ? false : { opacity: 0, y: 6 },
-    animate: { opacity: 1, y: 0 },
-    exit: reduce ? undefined : { opacity: 0, y: -6 },
-    transition: { duration: 0.22 },
-  } as const;
-
   return (
-    <div aria-live="polite" className="relative mt-3 min-h-[64px] sm:mt-4 sm:min-h-[76px]">
-      <AnimatePresence mode="popLayout" initial={false}>
-        {result === "sealed" && (
-          <motion.p key="sealed" {...motionProps} className="pt-1 text-[13.5px] leading-snug text-muted">
-            Without the key, that’s all anyone on the way ever sees. Try opening it, then change a
-            byte and try again.
-          </motion.p>
-        )}
-        {result === "opened" && (
-          <motion.div key="opened" {...motionProps} className="rounded-2xl bg-accent-soft p-3.5">
-            <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-accent">
-              <CheckCircleIcon weight="fill" className="h-4 w-4" />
-              Opened on Alex’s phone
-            </p>
-            <p className="mt-2 inline-block max-w-full break-words rounded-[16px] rounded-bl-md bg-surface px-3 py-1.5 text-[14px]">
-              {opened || "(an empty message)"}
-            </p>
-          </motion.div>
-        )}
-        {result === "dropped" && (
-          <motion.div key="dropped" {...motionProps} className="rounded-2xl bg-warn-soft p-3.5">
-            <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-warn">
-              <ProhibitIcon weight="bold" className="h-4 w-4" />
-              Dropped, never shown
-            </p>
-            <p className="mt-1.5 text-[13px] leading-snug text-muted">
-              One byte changed on the way, so the tag no longer matches. hoppin throws it away
-              rather than show something that was tampered with.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div aria-live="polite" className="min-h-37 lg:min-h-0">
+      {result === "sealed" && (
+        <p className="t-lead max-w-[44ch] text-muted">
+          Without the key, that’s all anyone on the way ever sees. Try opening it, then change a byte and try again.
+        </p>
+      )}
+      {result === "opened" && (
+        <div key="opened" className="reveal" data-visible="true">
+          <p className="w-fit max-w-full break-words rounded-[1.6rem] rounded-tl-md bg-teal px-6 py-3.5 text-[clamp(1.25rem,1rem+1vw,1.9rem)] font-extrabold leading-tight tracking-[-0.03em] text-[#141014]">
+            {opened || "(an empty message)"}
+          </p>
+          <p className="t-lead mt-3 text-muted">Opened on Alex’s phone, exactly as you wrote it.</p>
+        </div>
+      )}
+      {result === "dropped" && (
+        <div key="dropped" className="reveal" data-visible="true">
+          <p className="t-head text-pink">Dropped, never shown.</p>
+          <p className="t-lead mt-2 max-w-[48ch] text-muted">
+            One byte changed on the way, so the tag no longer matches. hoppin throws it away rather than show something
+            that was tampered with.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

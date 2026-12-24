@@ -1,486 +1,259 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-  type Transition,
-} from "motion/react";
-import {
-  AppleLogoIcon,
-  ArrowDownIcon,
-  BluetoothIcon,
-  ClockCountdownIcon,
-  GlobeHemisphereWestIcon,
-  LockSimpleIcon,
-  ProhibitIcon,
-  WifiHighIcon,
-  WifiSlashIcon,
-  type Icon,
-} from "@phosphor-icons/react";
-import { AppIcon } from "./AppIcon";
+import { useMotionValueEvent, useScroll } from "motion/react";
 import AppStoreLink from "./AppStoreLink";
-import {
-  Chip,
-  StatusCard,
-  ThemedGlow,
-  ThemedShot,
-  useIsDesktop,
-  usePrefersReducedMotion,
-} from "./StoryParts";
+import HopWords from "./HopWords";
+import WorldCanvas from "./WorldCanvas";
+import { usePrefersReducedMotion } from "./motion";
+import type { Scene, Tone, View } from "./world/World";
 
 /* ==========================================================================
    The journey of one message
 
-   The hero is the first frame of a pinned scene. Scrolling moves the story
-   through the four roads a message can take; the phone stays put while the
-   copy, its screen, the halo behind it and the cards around it change with
-   each road, the way Flighty walks a flight from check-in to landing.
+   The hero is the first frame of a pinned scene. Scrolling closes the roads a
+   message can take one by one, and the message (the rabbit) finds the next:
+   the same Wi-Fi, the internet, Bluetooth, and at last the relay. The picture
+   is World.ts; this file says where the phones stand in each scene.
 
-   Every stage’s copy is in the DOM from the start (stacked in one grid cell
+   Every stage's copy is in the DOM from the start (stacked in one grid cell
    and faded, not mounted and unmounted), so screen readers and crawlers get
    the whole story in order and the layout never jumps.
    ========================================================================== */
 
-type Stage = {
-  id: string;
-  /** Label in the stage bar. The intro has none. */
-  label?: string;
-  title: string;
-  body: string;
-  /** A screenshot without its theme and extension (ThemedShot adds them). */
-  screen: string;
-  card?: { icon: Icon; title: string; body: string };
-  chip?: { icon: Icon; text: string };
-};
+/** The bar of roads at the bottom, which the phones stand on (h-14). */
+const BAR = 56;
 
-const STAGES: Stage[] = [
+/** A phone at a fraction of the width, standing a fraction of the height tall. */
+const at = (v: View, x: number, tall: number, w: number) => ({
+  x: v.left + v.span * x,
+  top: v.floor - v.H * tall * v.lift,
+  w: v.unit * w,
+});
+
+const SCENES: Scene[] = [
   {
-    id: "intro",
-    title: "Messages that find a way.",
-    body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
-    screen: "/shots/messages",
+    tone: "home",
+    route: ["you", "a", "b", "c", "d", "alex"],
+    tappable: true,
+    note: ["Sealed on your phone,", "opened on this one."],
+    phones: (v) =>
+      v.wide
+        ? {
+            you: at(v, 0.1, 0.17, 0.125),
+            a: at(v, 0.245, 0.1, 0.072),
+            b: at(v, 0.385, 0.2, 0.082),
+            c: at(v, 0.52, 0.13, 0.068),
+            d: at(v, 0.665, 0.31, 0.088),
+            alex: at(v, 0.86, 0.47, 0.165),
+          }
+        : {
+            you: at(v, 0.15, 0.12, 0.21),
+            a: at(v, 0.365, 0.07, 0.12),
+            b: at(v, 0.555, 0.15, 0.13),
+            alex: at(v, 0.82, 0.24, 0.27),
+          },
   },
   {
-    id: "wifi",
-    label: "Same Wi-Fi",
-    title: "On the same Wi-Fi",
-    body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
-    screen: "/shots/messages",
-    card: {
-      icon: WifiHighIcon,
-      title: "Delivered directly",
-      body: "Phone to phone, over your Wi-⁠Fi.",
-    },
-    chip: { icon: ProhibitIcon, text: "No server involved" },
+    tone: "pink",
+    route: ["you", "alex"],
+    road: "house",
+    note: ["Straight from your phone.", "No server in between."],
+    phones: (v) =>
+      v.wide
+        ? // The house fills the right-hand half already, so measure across it all.
+          { you: at({ ...v, left: 0, span: v.W }, 0.59, 0.27, 0.15), alex: at({ ...v, left: 0, span: v.W }, 0.855, 0.42, 0.165) }
+        : { you: at(v, 0.23, 0.13, 0.24), alex: at(v, 0.77, 0.22, 0.27) },
   },
   {
-    id: "internet",
-    label: "Internet",
-    title: "Across the internet",
-    body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
-    screen: "/shots/messages",
-    card: {
-      icon: GlobeHemisphereWestIcon,
-      title: "Sent straight across",
-      body: "Both phones could reach each other.",
-    },
-    chip: { icon: ProhibitIcon, text: "The relay never saw it" },
+    tone: "teal",
+    route: ["you", "alex"],
+    road: "globe",
+    note: ["Straight across.", "The relay never saw it."],
+    phones: (v) =>
+      v.wide
+        ? { you: at(v, 0.13, 0.19, 0.13), alex: at(v, 0.875, 0.34, 0.15) }
+        : { you: at(v, 0.14, 0.12, 0.21), alex: at(v, 0.84, 0.19, 0.25) },
   },
   {
-    id: "bluetooth",
-    label: "No signal",
-    title: "With no signal at all",
-    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Alex. Every phone on the way carries a sealed envelope it can’t open or address.",
-    screen: "/shots/bluetooth-mesh",
-    card: {
-      icon: BluetoothIcon,
-      title: "Carried by 2 phones nearby",
-      body: "Sealed. Neither could read it.",
-    },
-    chip: { icon: WifiSlashIcon, text: "No Wi-⁠Fi, no data" },
+    tone: "blue",
+    route: ["you", "a", "b", "c", "d", "e", "alex"],
+    road: "mesh",
+    tappable: true,
+    note: ["Carried by strangers.", "None could read it."],
+    phones: (v) =>
+      v.wide
+        ? {
+            you: at(v, 0.085, 0.16, 0.12),
+            a: at(v, 0.21, 0.1, 0.07),
+            b: at(v, 0.33, 0.2, 0.078),
+            c: at(v, 0.455, 0.12, 0.066),
+            d: at(v, 0.585, 0.25, 0.082),
+            e: at(v, 0.715, 0.36, 0.076),
+            alex: at(v, 0.88, 0.46, 0.155),
+          }
+        : {
+            you: at(v, 0.13, 0.1, 0.2),
+            a: at(v, 0.32, 0.055, 0.11),
+            b: at(v, 0.47, 0.13, 0.115),
+            c: at(v, 0.625, 0.075, 0.11),
+            alex: at(v, 0.84, 0.21, 0.25),
+          },
   },
   {
-    id: "relay",
-    label: "Later",
-    title: "When Alex is offline",
-    body: "The relay holds the sealed message until Alex’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
-    screen: "/shots/home",
-    card: {
-      icon: LockSimpleIcon,
-      title: "Waiting, sealed",
-      body: "Until Alex’s phone collects it.",
-    },
-    chip: { icon: ClockCountdownIcon, text: "Deleted once delivered" },
+    tone: "violet",
+    route: ["you", "den", "alex"],
+    road: "relay",
+    note: ["Collected.", "The relay has nothing left."],
+    phones: (v) =>
+      v.wide
+        ? { you: at(v, 0.12, 0.19, 0.125), alex: at(v, 0.88, 0.44, 0.16) }
+        : { you: at(v, 0.12, 0.1, 0.2), alex: at(v, 0.87, 0.19, 0.24) },
   },
 ];
 
-const SCREENS = [...new Set(STAGES.map((s) => s.screen))];
+const STAGES: { id: string; road?: string; tone: Tone; title: string; body: string }[] = [
+  {
+    id: "intro",
+    tone: "home",
+    title: "Messages that find a way.",
+    body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
+  },
+  {
+    id: "wifi",
+    road: "Same Wi-⁠Fi",
+    tone: "pink",
+    title: "On the same Wi-⁠Fi",
+    body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
+  },
+  {
+    id: "internet",
+    road: "Internet",
+    tone: "teal",
+    title: "Across the internet",
+    body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
+  },
+  {
+    id: "bluetooth",
+    road: "No signal",
+    tone: "blue",
+    title: "With no signal at all",
+    body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Alex. Nobody on the way can open them. Tap a phone to switch it off.",
+  },
+  {
+    id: "relay",
+    road: "Later",
+    tone: "violet",
+    title: "When Alex is offline",
+    body: "The relay holds the sealed message until Alex’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
+  },
+];
 
-const SCREEN_ALT: Record<string, string> = {
-  "/shots/messages":
-    "A hoppin conversation with Alex: Alex’s messages on the left, yours in violet on the right.",
-  "/shots/bluetooth-mesh":
-    "hoppin’s Bluetooth mesh screen, with Send over Bluetooth switched on and a drawing of a sealed message passing through two phones on its way.",
-  "/shots/home":
-    "hoppin’s chat list, with the conversation with Alex at the top.",
-};
-
-/* Each stage after the first gets 45vh of scrolling: a short swipe moves the
-   story on by one road. Tailwind needs literal class names, so the track
-   heights and #routes offsets below are written out: 4 x 45 = 180vh on
-   desktop, 3 x 45 = 135vh on phones (where the intro is an ordinary hero above
-   the scene). Change them together. */
+/* Each stage after the first gets 60vh of scrolling. Tailwind needs literal
+   class names, so the track height (4 x 60 = 240vh) and the #routes offset
+   (0.3 of that, inside stage 1 of 5) are written out below. */
 
 export default function Journey() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const reduce = usePrefersReducedMotion();
-  const isDesktop = useIsDesktop();
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
-  // Which stages the pinned scene scrolls through on this screen.
-  const first = isDesktop ? 0 : 1;
-  const count = STAGES.length - first;
-
-  const { scrollYProgress } = useScroll({
-    target: track,
-    offset: ["start start", "end end"],
-  });
-
-  // Stage changes are the only thing that touches React state, and only when
-  // the stage actually changes: a handful of renders per full scroll.
+  // Stage changes are the only thing that touches React state.
   useMotionValueEvent(scrollYProgress, "change", (p) => {
-    // On phones the scene isn't pinned yet while the hero is on screen
-    // (progress sits at 0): show the arriving message there, not stage 1.
-    const next =
-      !isDesktop && p <= 0
-        ? 0
-        : first + Math.min(count - 1, Math.floor(p * count));
+    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(p * STAGES.length)));
     if (next !== active) setActive(next);
   });
-
-  // On desktop the phone settles back a touch as the story starts, and drifts
-  // slowly while it plays, so the pinned frame never looks frozen.
-  const phoneScale = useTransform(
-    scrollYProgress,
-    [0, 1 / STAGES.length],
-    [1, 0.95],
-  );
-  const phoneY = useTransform(scrollYProgress, [0, 1], [0, -18]);
-  // The stage bar belongs to the pinned scene: gone before the scene scrolls
-  // away, so it never rides up the screen with the next chapter.
-  const barOpacity = useTransform(scrollYProgress, [0.94, 0.985], [1, 0]);
 
   const scrollToStage = (index: number) => {
     const el = track.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - window.innerHeight;
-    const target =
-      top + ((Math.max(index, first) - first + 0.5) / count) * travel;
-    window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
+    window.scrollTo({ top: top + ((index + 0.5) / STAGES.length) * travel, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const heroCopy = (focusable: boolean) => (
-    <>
-      <h1 className="t-display mx-auto max-w-[12ch] text-balance lg:mx-0">
-        {STAGES[0].title}
-      </h1>
-      <p className="t-lead mx-auto mt-4 max-w-[38ch] text-pretty sm:mt-5 lg:mx-0">
-        {STAGES[0].body}
-      </p>
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-        <AppStoreLink className="btn btn-ink" tabIndex={focusable ? 0 : -1}>
-          <AppleLogoIcon weight="fill" className="h-4.5 w-4.5" />
-          Get hoppin
-        </AppStoreLink>
-        <button
-          type="button"
-          onClick={() => scrollToStage(1)}
-          className="btn btn-quiet group"
-          tabIndex={focusable ? 0 : -1}
-        >
-          <span className="sweep-underline">How it travels</span>
-          <ArrowDownIcon className="nudge-down h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-        </button>
-      </div>
-    </>
-  );
-
-  const ease: Transition = reduce
-    ? { duration: 0 }
-    : { duration: 0.55, ease: [0.16, 1, 0.3, 1] };
-  const spring: Transition = reduce
-    ? { duration: 0 }
-    : { type: "spring", stiffness: 240, damping: 26, mass: 0.9 };
-
   return (
-    <section
-      aria-label="How a hoppin message travels"
-      className="pointer-events-none relative"
-    >
-      {/* Without JavaScript nothing scrolls the story, so don’t leave a tall
+    <section aria-label="How a hoppin message travels" className="pointer-events-none relative">
+      {/* Without JavaScript nothing scrolls the story, so don't leave a tall
           empty track: collapse it to the hero. */}
       <noscript>
         <style>{`#journey-track{height:auto!important}#journey-track>div{position:relative!important}`}</style>
       </noscript>
 
-      {/* Phones: an ordinary hero that scrolls away before the scene pins. */}
-      <div className="pointer-events-auto px-5 pb-4 pt-28 text-center sm:px-8 lg:hidden">
-        {heroCopy(!isDesktop)}
-      </div>
+      <div id="journey-track" ref={track} className="relative h-[calc(100svh+240vh)]">
+        {/* Where /#routes lands: the scroll position that opens the first road. */}
+        <div id="routes" aria-hidden className="pointer-events-none absolute left-0 top-[72vh] h-px w-px" />
 
-      <div
-        id="journey-track"
-        ref={track}
-        className="relative h-[calc(100svh+135vh)] lg:h-[calc(100svh+180vh)]"
-      >
-        {/* Where "How it travels" (/#routes) lands: the scroll position that
-            opens the first road, not the hero. On desktop 0.3 of the travel
-            is inside stage 1 of 5; on phones 0.125 is inside stage 1 of 4.
-            The travel is (stages - 1) x 45vh. */}
+        {/* svh, not dvh: dvh follows Safari's toolbar as it shrinks on scroll.
+            z-[-1]: Safari colours its bars from a pinned box unless it is
+            behind the page, and would keep the first colour it saw. */}
         <div
-          id="routes"
-          aria-hidden
-          className="pointer-events-none absolute left-0 top-[17vh] h-px w-px lg:top-[54vh]"
-        />
+          className={`ground ${STAGES[active].tone === "violet" ? "ground-violet ground-stage" : ""} pointer-events-auto sticky top-0 z-[-1] h-svh min-h-120 overflow-hidden flat:min-h-80`}
+        >
+          <WorldCanvas scenes={SCENES} scene={active} floor={BAR} beside />
 
-        {/* svh, not dvh: dvh follows Safari's toolbar as it shrinks on scroll,
-            and the phone (sized from this box) resized with every frame. */}
-        <div className="sticky top-0 flex h-svh z-[-1] pointer-events-auto flex-col overflow-hidden">
-          <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-rows-[minmax(0,1fr)_auto] items-center gap-5 px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-1 lg:gap-12 lg:pb-20 lg:pt-16">
-            {/* ---------------- Copy: every stage stacked in one cell ------- */}
-            <div className="order-2 grid text-center lg:order-1 lg:text-left">
-              {STAGES.map((stage, i) => {
-                const on = i === active;
-                return (
-                  <motion.div
-                    key={stage.id}
-                    initial={false}
-                    animate={{
-                      opacity: on ? 1 : 0,
-                      y: on ? 0 : i < active ? -14 : 18,
-                    }}
-                    transition={ease}
-                    className={`col-start-1 row-start-1 self-center ${i === 0 ? "hidden lg:block" : ""} ${
-                      on ? "" : "pointer-events-none"
-                    }`}
-                  >
-                    {i === 0 ? (
-                      heroCopy(isDesktop && on)
-                    ) : (
-                      <>
-                        <h2 className="t-title mx-auto max-w-[14ch] text-balance max-lg:text-[1.85rem]! lg:mx-0">
-                          {stage.title}
-                        </h2>
-                        <p className="t-lead mx-auto mt-3 max-w-[38ch] text-pretty max-lg:text-[15.5px]! sm:mt-5 lg:mx-0">
-                          {stage.body}
-                        </p>
-                      </>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* ---------------- Phone, halo and floating cards ------------- */}
-            <div className="device-slot relative order-1 flex h-full min-h-0 items-center justify-center lg:order-2">
-              {/* Desktop only: on phones a scroll-linked scale reads as the
-                  phone shrinking and twitching under your thumb. */}
-              <motion.div
-                style={
-                  reduce || !isDesktop
-                    ? undefined
-                    : { scale: phoneScale, y: phoneY }
-                }
-                className="device-frame"
-              >
-                {/* Halo: each screen blurred behind the phone, crossfaded. */}
+          <div className="gutter pointer-events-none absolute inset-x-0 top-[max(5.1rem,10svh)] grid flat:top-19 flat:right-[53%] lg:top-[11svh]">
+            {STAGES.map((stage, i) => {
+              const on = i === active;
+              return (
                 <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 -z-10"
+                  key={stage.id}
+                  data-on={on}
+                  className={`col-start-1 row-start-1 transition-opacity ${on ? "duration-300" : "opacity-0 duration-150"}`}
                 >
-                  {SCREENS.map((src, i) => (
-                    <motion.div
-                      key={src}
-                      initial={false}
-                      animate={{
-                        opacity: STAGES[active].screen === src ? 1 : 0,
-                      }}
-                      transition={ease}
-                      className="absolute inset-0"
-                    >
-                      <ThemedGlow src={src} priority={i === 0} />
-                    </motion.div>
-                  ))}
+                  {i === 0 ? (
+                    <>
+                      <h1 className="t-poster max-w-[9ch] flat:max-w-none lg:max-w-[10ch]">
+                        <HopWords>{stage.title}</HopWords>
+                      </h1>
+                      <p className="t-lead mt-4 max-w-[34ch] flat:mt-2.5 lg:mt-6 lg:max-w-[36ch]">{stage.body}</p>
+                      <div className={`mt-5 flex flex-wrap gap-2.5 flat:mt-3.5 flat:flex-nowrap lg:mt-7 ${on ? "pointer-events-auto" : ""}`}>
+                        <AppStoreLink className="btn btn-ink" tabIndex={on ? 0 : -1} />
+                        <button type="button" onClick={() => scrollToStage(1)} className="btn btn-quiet" tabIndex={on ? 0 : -1}>
+                          How it travels
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="t-title max-w-[9ch] lg:text-[clamp(3rem,min(6.4vw,12svh),7.5rem)]!">
+                        <HopWords>{stage.title}</HopWords>
+                      </h2>
+                      <p className="t-lead mt-4 max-w-[36ch] flat:mt-2.5 lg:mt-6">{stage.body}</p>
+                    </>
+                  )}
                 </div>
-
-                <div className="device h-full w-full">
-                  <div className="device-screen">
-                    {SCREENS.map((src, i) => (
-                      <motion.div
-                        key={src}
-                        initial={false}
-                        animate={{
-                          opacity: STAGES[active].screen === src ? 1 : 0,
-                        }}
-                        transition={ease}
-                        className="absolute inset-0"
-                        aria-hidden={STAGES[active].screen !== src}
-                      >
-                        <ThemedShot
-                          src={src}
-                          alt={SCREEN_ALT[src] ?? ""}
-                          priority={i === 0}
-                        />
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Intro: the message itself, arriving. */}
-                <motion.div
-                  aria-hidden
-                  initial={false}
-                  animate={{
-                    opacity: active === 0 ? 1 : 0,
-                    y: active === 0 ? 0 : -10,
-                    scale: active === 0 ? 1 : 0.97,
-                  }}
-                  transition={spring}
-                  className="absolute right-[-30%] top-[6%] w-53.75 lg:right-[-20%] lg:top-[9%] lg:w-65"
-                >
-                  <Notification />
-                </motion.div>
-
-                {STAGES.map((stage, i) =>
-                  stage.card ? (
-                    <motion.div
-                      key={`${stage.id}-card`}
-                      aria-hidden
-                      initial={false}
-                      animate={{
-                        opacity: i === active ? 1 : 0,
-                        x: i === active ? 0 : i < active ? -14 : -30,
-                        scale: i === active ? 1 : 0.96,
-                      }}
-                      transition={spring}
-                      className="absolute left-[-30%] top-[46%] w-50 lg:left-[-38%] lg:top-[48%] lg:w-62.5"
-                    >
-                      <StatusCard {...stage.card} />
-                    </motion.div>
-                  ) : null,
-                )}
-
-                {STAGES.map((stage, i) =>
-                  stage.chip ? (
-                    <motion.div
-                      key={`${stage.id}-chip`}
-                      aria-hidden
-                      initial={false}
-                      animate={{
-                        opacity: i === active ? 1 : 0,
-                        x: i === active ? 0 : i < active ? 14 : 30,
-                      }}
-                      transition={
-                        reduce
-                          ? spring
-                          : { ...spring, delay: i === active ? 0.08 : 0 }
-                      }
-                      className="absolute bottom-[15%] right-[-16%] lg:bottom-[18%] lg:right-[-18%]"
-                    >
-                      <Chip {...stage.chip} />
-                    </motion.div>
-                  ) : null,
-                )}
-              </motion.div>
-            </div>
+              );
+            })}
           </div>
 
-          <motion.div style={reduce ? undefined : { opacity: barOpacity }}>
-            <StageBar
-              active={active}
-              onSelect={scrollToStage}
-              transition={spring}
-            />
-          </motion.div>
+          <nav aria-label="Ways a message travels" className="absolute inset-x-0 bottom-0 h-14 bg-[#141014]">
+            <ol className="grid h-full grid-cols-4">
+              {STAGES.map((stage, i) =>
+                stage.road ? (
+                  <li key={stage.id}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToStage(i)}
+                      aria-current={i === active ? "step" : undefined}
+                      data-state={i === active ? "open" : i < active ? "closed" : "ahead"}
+                      className="road"
+                      style={
+                        {
+                          "--road": `var(--c-${stage.tone === "violet" ? "lilac" : stage.tone})`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <span>{stage.road}</span>
+                    </button>
+                  </li>
+                ) : null,
+              )}
+            </ol>
+          </nav>
         </div>
       </div>
     </section>
-  );
-}
-
-/* ==========================================================================
-   Pieces
-   ========================================================================== */
-
-function Notification() {
-  return (
-    <div className="card flex items-start gap-3 rounded-[1.4rem] p-3.5">
-      <AppIcon
-        file={96}
-        size={38}
-        alt=""
-        className="h-9.5 w-9.5 shrink-0 rounded-[10px]"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">
-            Alex
-          </p>
-          <span className="shrink-0 text-[12px] text-faint">now</span>
-        </div>
-        <p className="mt-0.5 text-[14px] leading-snug text-muted">
-          Thursday? Bring the stack trace 😄
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function StageBar({
-  active,
-  onSelect,
-  transition,
-}: {
-  active: number;
-  onSelect: (index: number) => void;
-  transition: Transition;
-}) {
-  return (
-    <nav
-      aria-label="Ways a message travels"
-      className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] flex justify-center px-4"
-    >
-      <ol className="card flex items-center gap-0.5 rounded-full p-1">
-        {STAGES.map((stage, i) =>
-          stage.label ? (
-            <li key={stage.id}>
-              <button
-                type="button"
-                onClick={() => onSelect(i)}
-                aria-current={i === active ? "step" : undefined}
-                className={`relative cursor-pointer rounded-full px-3 py-2 text-[12.5px] font-medium tracking-[-0.01em] transition-colors duration-300 sm:px-4 sm:text-[13px] ${
-                  i === active
-                    ? "text-on-ink"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {i === active && (
-                  <motion.span
-                    layoutId="journey-stage"
-                    transition={transition}
-                    className="absolute inset-0 rounded-full bg-ink"
-                  />
-                )}
-                <span className="relative">{stage.label}</span>
-              </button>
-            </li>
-          ) : null,
-        )}
-      </ol>
-    </nav>
   );
 }

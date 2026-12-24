@@ -11,7 +11,6 @@ picture by its URL for hours, so a new screenshot under an old file name can
 show the old one for a while: when a screen changes a lot, give it a new name.
 
     python3 website/scripts/make-shots.py <capture dir>    # needs Pillow
-    python3 website/scripts/make-glows.py                  # then the glows
 """
 
 import sys

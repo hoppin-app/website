@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 export default function SupportPage() {
   return (
     <LegalShell
+      tone="teal"
       title="Support"
       intro="Answers to what people ask most, and how to reach a person when they aren't enough."
       showUpdated={false}

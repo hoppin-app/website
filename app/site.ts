@@ -16,6 +16,9 @@ export const OPERATOR_COUNTRY = "Portugal";
  */
 export const CONTACT_EMAIL = "support@hoppin.chat";
 
+/** The public source. */
+export const REPO_URL = "https://github.com/hoppin-app/hoppin";
+
 /** Shown on the legal pages; bump it whenever their substance changes. */
 export const LAST_UPDATED = "8 December 2026";
 

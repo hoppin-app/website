@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalShell
+      tone="blue"
       title="Terms of Service"
       intro="Short, and worth reading, especially the part about what is not allowed."
     >

@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Martian_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
+import { PageLava } from "./components/LavaCanvas";
 import { APP_STORE_ID } from "./site";
 
-const geist = Geist({
-  variable: "--font-geist",
+// One family for everything: titles use its widest, heaviest cut (the wdth
+// axis), text its normal width.
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Only for what is literally data: key digits and encrypted bytes.
+const martian = Martian_Mono({
+  variable: "--font-martian",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -67,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${mona.variable} ${martian.variable} h-full antialiased`}
       // The theme script below sets data-theme before React hydrates.
       suppressHydrationWarning
     >
@@ -79,17 +85,18 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="flex min-h-full flex-col bg-background text-foreground"
+        className="flex min-h-full flex-col text-foreground"
         // Extensions (ColorZilla's cz-shortcut-listen, Grammarly) add attributes
         // to <body> before React hydrates; this silences only that element.
         suppressHydrationWarning
       >
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-on-ink"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ink focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-on-ink"
         >
           Skip to content
         </a>
+        <PageLava />
         {children}
       </body>
     </html>

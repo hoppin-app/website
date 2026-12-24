@@ -22,7 +22,7 @@ import {
 import { AppleLogoIcon, ArrowUpRightIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { AppIcon } from "./AppIcon";
 import { APP_STORE_QR } from "./appStoreQr";
-import { usePrefersReducedMotion } from "./StoryParts";
+import { usePrefersReducedMotion } from "./motion";
 import { APP_STORE_URL } from "../site";
 
 /* ==========================================================================

@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalShell
+      tone="lilac"
       title="Privacy Policy"
       intro="hoppin is built so that there is very little to write down here. This page says exactly what does exist."
     >

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
-import { usePrefersReducedMotion } from "./StoryParts";
+import { usePrefersReducedMotion } from "./motion";
 
 /* The page is light unless you ask for dark. The choice is set on <html> by
    the inline script in layout.tsx before the first paint, so there is no
@@ -25,21 +25,7 @@ function subscribe(onChange: () => void) {
 const readTheme = (): Theme =>
   document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 
-const LOOKS = {
-  /** A button of its own, floating over the page. */
-  floating:
-    "h-10 w-10 border border-hairline bg-[var(--nav-bg)] backdrop-blur-xl hover:text-accent",
-  /** Inside a bar that already has a background. */
-  plain: "h-9 w-9 hover:bg-surface-sunken",
-};
-
-export default function ThemeToggle({
-  className = "",
-  look = "floating",
-}: {
-  className?: string;
-  look?: keyof typeof LOOKS;
-}) {
+export default function ThemeToggle() {
   const theme = useSyncExternalStore(
     subscribe,
     readTheme,
@@ -65,21 +51,21 @@ export default function ThemeToggle({
         next === "dark" ? "Switch to dark mode" : "Switch to light mode"
       }
       title={next === "dark" ? "Dark mode" : "Light mode"}
-      className={`flex cursor-pointer items-center justify-center rounded-full text-foreground transition-colors duration-200 ${LOOKS[look]} ${className}`}
+      className="btn btn-ink tab min-h-11! w-11 rounded-xl! px-0!"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={theme}
-          initial={reduce ? false : { rotate: -70, opacity: 0, scale: 0.6 }}
-          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-          exit={reduce ? undefined : { rotate: 70, opacity: 0, scale: 0.6 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          initial={reduce ? false : { y: 16, opacity: 0 }}
+          animate={{ y: [null, -4, 0], opacity: 1 }}
+          exit={reduce ? undefined : { y: 16, opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="flex"
         >
           {theme === "dark" ? (
-            <MoonIcon weight="bold" className="h-4.5 w-4.5" />
+            <MoonIcon weight="fill" className="h-4.5 w-4.5" />
           ) : (
-            <SunIcon weight="bold" className="h-4.5 w-4.5" />
+            <SunIcon weight="fill" className="h-4.5 w-4.5" />
           )}
         </motion.span>
       </AnimatePresence>

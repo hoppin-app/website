@@ -1,25 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AppStoreLink from "./AppStoreLink";
 import { HopMark } from "./HopMark";
 import ThemeToggle from "./ThemeToggle";
 
-
+/**
+ * Three solid labels stuck to the top of the page: they read on any colour
+ * that passes underneath, so nothing has to change as you scroll.
+ *
+ * The bar starts 5px down (top-1.25) on purpose: Safari takes its status bar's
+ * colour from whatever is pinned within 4px of the edge.
+ */
 export default function Nav() {
-  const marker = useRef<HTMLDivElement>(null);
-  const [floating, setFloating] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const el = marker.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // On the home page the name takes you back to the top instead of reloading it.
   const toTop = (event: React.MouseEvent) => {
@@ -29,30 +24,20 @@ export default function Nav() {
   };
 
   return (
-    <>
-      <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 h-10 w-full" />
-
-      <header className="fixed inset-x-0 top-1.25 z-50 px-3 sm:px-5">
-        <nav
-          aria-label="Main"
-          data-floating={floating}
-          className="nav-pill mx-auto flex items-center justify-between"
-        >
-          <Link
-            href="/"
-            onClick={toTop}
-            className="flex shrink-0 items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]"
-          >
-            <HopMark className="h-4.75 w-4.75" />
-            hoppin
-          </Link>
-
-          <div className="flex items-center gap-1.5">
-            <ThemeToggle look="plain" />
-            <AppStoreLink className="btn btn-ink nav-cta shrink-0"/>
-          </div>
-        </nav>
-      </header>
-    </>
+    <header className="pointer-events-none fixed inset-x-0 top-1.25 z-50">
+      <nav aria-label="Main" className="gutter flex items-start justify-between pt-2.5 sm:pt-3.5">
+        <Link href="/" onClick={toTop} className="btn btn-ink tab pointer-events-auto min-h-11! px-3.5! rounded-xl!">
+          <HopMark
+            className="h-5 w-5"
+            style={{ "--rabbit-top": "var(--on-ink)", "--rabbit-bottom": "var(--on-ink)" } as React.CSSProperties}
+          />
+          hoppin
+        </Link>
+        <div className="pointer-events-auto flex gap-1.5">
+          <ThemeToggle />
+          <AppStoreLink className="btn btn-ink tab min-h-11! px-3.5! rounded-xl!">Get the app</AppStoreLink>
+        </div>
+      </nav>
+    </header>
   );
 }

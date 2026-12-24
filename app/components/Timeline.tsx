@@ -1,173 +1,110 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-} from "motion/react";
-import { usePrefersReducedMotion } from "./StoryParts";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { HopMark } from "./HopMark";
+import { usePrefersReducedMotion } from "./motion";
 
 export type Chapter = { id: string; label: string };
 
+/** Height of one step on the rail, in px (h-11). */
+const STEP = 44;
+
 /**
- * The home page's chapter navigation: a timeline down the right edge. Each
- * chapter is a dot; the line between them fills as you read, so it reaches a
- * dot exactly as that chapter starts.
- *
- * It floats over the page's right margin rather than taking room from it, so
- * the story stays centred. The labels stay out from 1536px, where the margin
- * is wide enough to hold them; narrower desktops show them on hover, and
- * phones get the line and dots alone.
+ * The home page's chapter navigation: a tab on the right edge with a step per
+ * chapter, and the rabbit on the one you are reading. It hops to the next as
+ * you scroll. The names come out when you point at them. Desktop only: phones
+ * have their own scrollbar.
  */
 export default function Timeline({ chapters }: { chapters: Chapter[] }) {
   const [active, setActive] = useState(0);
+  const [back, setBack] = useState(false);
   const reduce = usePrefersReducedMotion();
-  const fill = useMotionValue(0);
-  const smoothFill = useSpring(fill, { stiffness: 260, damping: 40, mass: 0.6 });
   const { scrollY } = useScroll();
 
-  // Chapter tops and the page height, read only when the layout changes. The
-  // scroll handler works from these and scrollY alone: reading layout there,
-  // in the same frame motion writes its transforms, forced a reflow per frame.
-  const layout = useRef<{ tops: number[]; height: number } | null>(null);
-
-  const readLayout = useCallback(() => {
-    const tops: number[] = [];
-    for (const chapter of chapters) {
-      const el = document.getElementById(chapter.id);
-      if (!el) {
-        layout.current = null;
-        return;
-      }
-      tops.push(el.getBoundingClientRect().top + window.scrollY);
-    }
-    layout.current = { tops, height: document.documentElement.scrollHeight };
-  }, [chapters]);
+  // Chapter tops, read only when the layout changes. The scroll handler works
+  // from these and scrollY alone: reading layout there forced a reflow per frame.
+  const tops = useRef<number[]>([]);
 
   const measure = useCallback(() => {
-    if (!layout.current) readLayout();
-    if (!layout.current) return;
-    const { tops, height } = layout.current;
     // A chapter counts as reached once its top passes just above the middle.
     const probe = window.scrollY + window.innerHeight * 0.45;
-    const atEnd = window.scrollY + window.innerHeight >= height - 4;
-
     let index = 0;
-    tops.forEach((top, i) => {
+    tops.current.forEach((top, i) => {
       if (top <= probe) index = i;
     });
-    if (atEnd) index = tops.length - 1;
-
-    const last = tops.length - 1;
-    let value = 1;
-    if (index < last && !atEnd) {
-      const span = tops[index + 1] - tops[index];
-      const within = span > 0 ? Math.min(1, Math.max(0, (probe - tops[index]) / span)) : 0;
-      value = (index + within) / last;
-    }
-    fill.set(value);
-    setActive(index);
-  }, [readLayout, fill]);
+    setActive((before) => {
+      if (index !== before) setBack(index < before);
+      return index;
+    });
+  }, []);
 
   useMotionValueEvent(scrollY, "change", measure);
 
   // First reading once laid out (a reload can land mid-page), then again
-  // whenever the page changes size: a resize, fonts or images loading, or a
-  // card growing (body's ResizeObserver catches all of them).
+  // whenever the page changes size.
   useEffect(() => {
     const refresh = () => {
-      readLayout();
+      tops.current = chapters.map(({ id }) => {
+        const el = document.getElementById(id);
+        return el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+      });
       measure();
     };
-    const frame = requestAnimationFrame(refresh);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(refresh);
-    observer?.observe(document.body);
-    window.addEventListener("resize", refresh);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener("resize", refresh);
-    };
-  }, [readLayout, measure]);
+    const observer = new ResizeObserver(refresh);
+    observer.observe(document.body);
+    return () => observer.disconnect();
+  }, [chapters, measure]);
 
   const go = (event: React.MouseEvent, index: number) => {
     event.preventDefault();
     const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
-    if (index === 0) {
-      window.scrollTo({ top: 0, behavior });
-      return;
-    }
-    document.getElementById(chapters[index].id)?.scrollIntoView({ behavior, block: "start" });
+    if (index === 0) window.scrollTo({ top: 0, behavior });
+    else document.getElementById(chapters[index].id)?.scrollIntoView({ behavior, block: "start" });
   };
 
-  const lineFill = reduce ? fill : smoothFill;
-
   return (
-    <>
-      {/* ---------------- Desktop: labelled timeline ---------------- */}
-      <nav
-        aria-label="Chapters"
-        className="group fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-8"
-      >
-        <ol className="relative flex flex-col gap-5">
-          <span aria-hidden className="absolute bottom-3 right-[4.5px] top-3 w-px bg-hairline-strong" />
-          <motion.span
-            aria-hidden
-            style={{ scaleY: lineFill }}
-            className="absolute bottom-3 right-[4.5px] top-3 w-px origin-top bg-accent"
+    <nav aria-label="Chapters" className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
+      <ol className="tab relative rounded-l-xl bg-ink py-1 text-on-ink">
+        <motion.li
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-1 flex h-11 w-10 origin-bottom items-center justify-center"
+          initial={false}
+          animate={{ y: active * STEP, scaleY: reduce ? 1 : [null, 1.25, 0.75, 1] }}
+          transition={
+            reduce ? { duration: 0 } : { y: { type: "spring", stiffness: 260, damping: 22 }, scaleY: { duration: 0.45 } }
+          }
+        >
+          <HopMark
+            className="h-5.5 w-5.5"
+            style={
+              {
+                "--rabbit-top": "var(--on-ink)",
+                "--rabbit-bottom": "var(--on-ink)",
+                transform: back ? "scaleX(-1) rotate(-14deg)" : "rotate(14deg)",
+              } as React.CSSProperties
+            }
           />
-          {chapters.map((chapter, i) => {
-            const reached = i <= active;
-            const current = i === active;
-            return (
-              <li key={chapter.id}>
-                <a
-                  href={`#${chapter.id}`}
-                  onClick={(e) => go(e, i)}
-                  aria-current={current ? "step" : undefined}
-                  className="flex h-6 items-center justify-end gap-3"
-                >
-                  <span
-                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[12.5px] tracking-[-0.01em] transition-[opacity,color] duration-300 max-2xl:bg-[var(--nav-bg)] max-2xl:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-2xl:group-hover:backdrop-blur-xl max-2xl:group-focus-within:backdrop-blur-xl ${
-                      current ? "font-medium text-foreground" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    {chapter.label}
-                  </span>
-                  <span
-                    className={`relative h-2.5 w-2.5 shrink-0 rounded-full border transition-all duration-300 ${
-                      reached ? "border-accent bg-accent" : "border-hairline-strong bg-background"
-                    } ${current ? "scale-125 shadow-[0_0_0_4px_var(--accent-soft)]" : ""}`}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      {/* ---------------- Phones: the line and dots alone ---------------- */}
-      <div aria-hidden className="pointer-events-none fixed right-2 top-1/2 z-30 -translate-y-1/2 lg:hidden">
-        <div className="relative flex flex-col gap-2">
-          <span className="absolute bottom-[9px] right-[2.5px] top-[9px] w-px bg-hairline-strong" />
-          <motion.span
-            style={{ scaleY: lineFill }}
-            className="absolute bottom-[9px] right-[2.5px] top-[9px] w-px origin-top bg-accent"
-          />
-          {chapters.map((chapter, i) => (
-            <span key={chapter.id} className="flex h-[18px] items-center justify-end">
+        </motion.li>
+        {chapters.map((chapter, i) => (
+          <li key={chapter.id}>
+            <a
+              href={`#${chapter.id}`}
+              onClick={(e) => go(e, i)}
+              aria-current={i === active ? "step" : undefined}
+              className="group relative flex h-11 w-10 items-center justify-center"
+            >
               <span
-                className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                  i <= active ? "bg-accent" : "bg-hairline-strong"
-                } ${i === active ? "scale-150" : ""}`}
+                aria-hidden
+                className={`h-1.75 w-1.75 rounded-full bg-current transition-[opacity,scale] duration-200 group-hover:scale-150 ${i === active ? "opacity-0" : "opacity-60"}`}
               />
-            </span>
-          ))}
-        </div>
-      </div>
-    </>
+              <span className="pointer-events-none absolute right-full mr-1.5 translate-x-2 whitespace-nowrap rounded-lg bg-ink px-3 py-1.5 text-[15px] font-bold tracking-[-0.01em] text-on-ink opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                {chapter.label}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

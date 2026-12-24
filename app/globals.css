@@ -1,130 +1,196 @@
 @import "tailwindcss";
 
+/* An iPhone on its side: wide, but too short to stack text over a picture. */
+@custom-variant flat (@media (orientation: landscape) and (max-height: 31rem));
+
 /* ==========================================================================
    Design tokens
 
-   A quiet page with the colour kept inside the product. The app's aurora is
-   the brand, but painted behind every section it read as generic AI gradient;
-   here it only appears where the app itself shows it, in the screenshots and
-   the icon. The page around them is a cool near-white (near-black in dark
-   mode), ink-coloured buttons, and one violet accent.
+   The site is made of the app's own background: lava in five colours (the
+   Aurora preset in BackgroundThemeView.swift), blended the way
+   LavaBackground.swift blends them. It runs behind the whole page. Over it,
+   everything is ink, flat and hard-edged, and one accent: the violet of a
+   message you send. The lava leans to a colour for each road a message can
+   take: pink the same Wi-Fi, teal the internet, blue Bluetooth, violet the
+   relay. What moves, hops.
 
-   Light is the base. The theme switch sets `data-theme` on <html> before the
-   first paint (layout.tsx) and dark is opt-in; the media query below only
-   applies when JavaScript never ran.
+   Two kinds of section carry their own lava instead: .ground-ink, the app in
+   dark mode, and .ground-violet, the inside of a message bubble.
+
+   The theme switch sets `data-theme` on <html> before the first paint
+   (layout.tsx); the media query only applies when JavaScript never ran.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  --background: #f6f6f8;
+  /* The five colours as light mode shows them (45% white), for anything flat:
+     tabs, balls, marks. And the message bubble. */
+  --c-lilac: #a589ea;
+  --c-pink: #f18fc0;
+  --c-blue: #7eb2f8;
+  --c-teal: #81dcd5;
+  --c-violet: #5a30d6;
+
+  /* The lava (world/lava.ts reads these). */
+  --lava-base: #f5f2fc;
+  --lava-1: #a589ea;
+  --lava-2: #f18fc0;
+  --lava-3: #fcb287;
+  --lava-4: #7eb2f8;
+  --lava-5: #81dcd5;
+  --lava-alpha: 0.62;
+  --lava-veil: rgba(255, 255, 255, 0.2);
+
+  /* The same colours in one still picture, for small things. */
+  --lava-still:
+    radial-gradient(circle at 18% 78%, #7eb2f8, transparent 62%), radial-gradient(circle at 82% 22%, #f18fc0, transparent 62%),
+    radial-gradient(circle at 84% 88%, #81dcd5, transparent 58%), radial-gradient(circle at 20% 16%, #a589ea, transparent 64%), #fcb287;
+
+  /* What it leans to, and how far. */
+  --lean-pink: #f07db8;
+  --lean-teal: #5fd6cb;
+  --lean-blue: #6ea6fb;
+  --lean-lilac: #a083ee;
+  --lean-warm: #ff9a5e;
+  --lean-pull: 0.68;
+
+  /* The inside of a message bubble. */
+  --deep-base: #4a25bd;
+  --deep-1: #5c29d9;
+  --deep-2: #8a35c4;
+  --deep-3: #3a1696;
+  --deep-4: #2f4fd6;
+  --deep-5: #6b3cf0;
+  --deep-alpha: 0.62;
+
+  /* The app in dark mode, whatever the theme. */
+  --night-base: #0a0817;
+  --night-1: #5c29d9;
+  --night-2: #e6338c;
+  --night-3: #fa7324;
+  --night-4: #1473f2;
+  --night-5: #1abfb3;
+  --night-alpha: 0.2;
+  --night-veil: rgba(0, 0, 0, 0.28);
+
+  /* Paper and ink. */
+  --background: #ffffff;
   --surface: #ffffff;
-  --surface-sunken: #eeeef2;
+  --surface-sunken: #f1eff6;
+  --foreground: #141014;
+  --muted: #4f4958;
+  --faint: #67606f;
+  --border: rgba(20, 16, 20, 0.16);
+  --border-strong: rgba(20, 16, 20, 0.34);
+  --accent: #5a30d6;
+  --accent-soft: rgba(90, 48, 214, 0.1);
+  --warn: #a83e00;
+  --warn-soft: rgba(250, 115, 36, 0.18);
+  --ink: #141014;
+  --on-ink: #ffffff;
 
-  --foreground: #121216;
-  --muted: #5a5a66;
-  --faint: #8b8b97;
-  --border: rgba(18, 18, 22, 0.08);
-  --border-strong: rgba(18, 18, 22, 0.14);
-
-  /* The one accent: a calm violet. Links, active states, small marks.
-     Never a background wash. */
-  --accent: #5a3fcf;
-  --accent-soft: rgba(90, 63, 207, 0.1);
-
-  /* The logo's rabbit, in its own colours (never the accent): the grey
-     gradient from docs/design/logo, dark on light, light on dark. */
+  /* The logo's rabbit, in its own colours: the grey gradient from
+     docs/design/logo, dark on light, light on dark. */
   --rabbit-top: #5a5a64;
   --rabbit-bottom: #131318;
 
-  /* Only for a warning the app itself would show (a changed security code). */
-  --warn: #b25a06;
-  --warn-soft: rgba(217, 119, 6, 0.12);
-
-  /* Primary buttons are ink, not violet: that is what keeps the accent rare. */
-  --ink: #121216;
-  --on-ink: #ffffff;
-
-  /* Shadows carry a trace of the violet instead of plain black. */
-  --shadow-card:
-    0 1px 2px rgba(26, 20, 60, 0.05), 0 14px 34px -16px rgba(40, 28, 110, 0.22);
-  --shadow-phone:
-    0 50px 90px -34px rgba(34, 24, 90, 0.42),
-    0 18px 36px -24px rgba(18, 18, 22, 0.3);
-  --glow-opacity: 0.32;
-
-  --nav-bg: rgba(246, 246, 248, 0.72);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-
-    --background: #131318;
-    --surface: #1c1c23;
-    --surface-sunken: #17171d;
-
-    --foreground: #f2f2f5;
-    --muted: #a4a4b0;
-    --faint: #72727e;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-
-    --accent: #ab9cff;
-    --accent-soft: rgba(171, 156, 255, 0.12);
-    --rabbit-top: #f6f6f8;
-    --rabbit-bottom: #a3a3ad;
-
-    --warn: #f5b04a;
-    --warn-soft: rgba(245, 176, 74, 0.14);
-
-    --ink: #f2f2f5;
-    --on-ink: #131318;
-
-    --shadow-card:
-      0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -18px rgba(0, 0, 0, 0.7);
-    --shadow-phone: 0 50px 100px -30px rgba(0, 0, 0, 0.8);
-    --glow-opacity: 0.42;
-
-    --nav-bg: rgba(19, 19, 24, 0.72);
-  }
+  /* The drawn world (World.ts reads these): the message, the phones, the frost
+     on a stranger's screen, and the tint each road is drawn in. */
+  --message: #5a30d6;
+  --phone: #141014;
+  --on-screen: #141014;
+  --bubble-out: #5a30d6;
+  --bubble-in: #ffffff;
+  --frost: rgba(255, 255, 255, 0.42);
+  --road-lines: rgba(255, 255, 255, 0.85);
+  --road-home: rgba(90, 48, 214, 0.14);
+  --road-pink: rgba(214, 38, 124, 0.24);
+  --road-teal: rgba(8, 140, 132, 0.34);
+  --road-blue: rgba(20, 86, 220, 0.2);
+  --road-violet: rgba(18, 4, 74, 0.42);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #131318;
-  --surface: #1c1c23;
-  --surface-sunken: #17171d;
+  --lava-base: var(--night-base);
+  --lava-1: var(--night-1);
+  --lava-2: var(--night-2);
+  --lava-3: var(--night-3);
+  --lava-4: var(--night-4);
+  --lava-5: var(--night-5);
+  --lava-alpha: 0.27;
+  --lava-veil: rgba(0, 0, 0, 0.22);
+  --lean-pink: #e6338c;
+  --lean-teal: #12a89d;
+  --lean-blue: #1a66f0;
+  --lean-lilac: #6a35e6;
+  --lean-warm: #fa6a24;
+  --lean-pull: 0.6;
 
-  --foreground: #f2f2f5;
-  --muted: #a4a4b0;
-  --faint: #72727e;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --deep-base: #150a35;
+  --deep-1: #4a1fb8;
+  --deep-2: #6a2391;
+  --deep-3: #1d0c4d;
+  --deep-4: #2338a8;
+  --deep-5: #4f2bc0;
+  --deep-alpha: 0.42;
 
-  --accent: #ab9cff;
-  --accent-soft: rgba(171, 156, 255, 0.12);
+  --background: #0f0c14;
+  --surface: #1b1722;
+  --surface-sunken: #262130;
+  --foreground: #f7f4f8;
+  --muted: #b8b1bf;
+  --faint: #968e9e;
+  --border: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.36);
+  --accent: #b39dff;
+  --accent-soft: rgba(179, 157, 255, 0.16);
+  --warn: #ff9a5c;
+  --warn-soft: rgba(250, 115, 36, 0.2);
+  --ink: #f7f4f8;
+  --on-ink: #141014;
   --rabbit-top: #f6f6f8;
   --rabbit-bottom: #a3a3ad;
 
-  --warn: #f5b04a;
-  --warn-soft: rgba(245, 176, 74, 0.14);
-
-  --ink: #f2f2f5;
-  --on-ink: #131318;
-
-  --shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -18px rgba(0, 0, 0, 0.7);
-  --shadow-phone: 0 50px 100px -30px rgba(0, 0, 0, 0.8);
-  --glow-opacity: 0.42;
-
-  --nav-bg: rgba(19, 19, 24, 0.72);
+  --message: #ffffff;
+  --phone: #ebe6f5;
+  --on-screen: #f7f4f8;
+  --bubble-in: #25212e;
+  --frost: rgba(10, 8, 23, 0.4);
+  --road-lines: rgba(255, 255, 255, 0.3);
+  --road-home: rgba(179, 157, 255, 0.14);
+  --road-pink: rgba(240, 90, 165, 0.2);
+  --road-teal: rgba(40, 205, 192, 0.2);
+  --road-blue: rgba(80, 145, 255, 0.18);
+  --road-violet: rgba(140, 105, 255, 0.2);
 }
 
-/* A light/dark pair of images (AppIcon): show the copy that matches the
-   theme, decided exactly as the tokens above are. The hidden copy is
-   display:none, so screen readers skip it too. */
+/* Without JavaScript the theme follows the device. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --lava-base: var(--night-base);
+    --background: #0f0c14;
+    --surface: #1b1722;
+    --surface-sunken: #262130;
+    --foreground: #f7f4f8;
+    --muted: #b8b1bf;
+    --faint: #968e9e;
+    --border: rgba(255, 255, 255, 0.18);
+    --border-strong: rgba(255, 255, 255, 0.36);
+    --accent: #b39dff;
+    --ink: #f7f4f8;
+    --on-ink: #141014;
+    --rabbit-top: #f6f6f8;
+    --rabbit-bottom: #a3a3ad;
+  }
+}
+
+/* A light/dark pair of images (AppIcon, the screenshots): show the copy that
+   matches the theme, decided exactly as the tokens above are. The hidden copy
+   is display:none, so screen readers skip it too. */
 :root[data-theme="light"] .theme-dark-only,
 :root[data-theme="dark"] .theme-light-only {
   display: none;
@@ -138,6 +204,84 @@
   :root:not([data-theme]) .theme-light-only {
     display: none;
   }
+}
+
+/* What a section stands on. Most stand on the page's lava, so they have no
+   background of their own; paper is for long reading. */
+.ground {
+  color: var(--foreground);
+  transition: color 0.35s;
+}
+.ground-lava {
+  --muted: color-mix(in srgb, var(--foreground) 82%, transparent);
+  --faint: color-mix(in srgb, var(--foreground) 74%, transparent);
+}
+.ground-paper {
+  background: var(--background);
+}
+/* These two bring their own lava (SectionLava): the colour underneath is only
+   there until it has been painted. */
+.ground-violet,
+.ground-ink {
+  --foreground: #f9f7fc;
+  --muted: rgba(255, 255, 255, 0.86);
+  --faint: rgba(255, 255, 255, 0.74);
+  --border: rgba(255, 255, 255, 0.24);
+  --border-strong: rgba(255, 255, 255, 0.46);
+  --accent: #ffffff;
+  --ink: #ffffff;
+  --on-ink: #141014;
+}
+.ground-violet {
+  --lava-base: var(--deep-base);
+  --lava-1: var(--deep-1);
+  --lava-2: var(--deep-2);
+  --lava-3: var(--deep-3);
+  --lava-4: var(--deep-4);
+  --lava-5: var(--deep-5);
+  --lava-alpha: var(--deep-alpha);
+  --lava-veil: transparent;
+  --shade: rgba(18, 4, 74, 0.42);
+  background: var(--deep-base);
+}
+.ground-ink {
+  --lava-base: var(--night-base);
+  --lava-1: var(--night-1);
+  --lava-2: var(--night-2);
+  --lava-3: var(--night-3);
+  --lava-4: var(--night-4);
+  --lava-5: var(--night-5);
+  --lava-alpha: var(--night-alpha);
+  --lava-veil: var(--night-veil);
+  --shade: rgba(255, 255, 255, 0.1);
+  background: var(--night-base);
+}
+/* A drawn phone's screen: the app's background, on whatever it stands. */
+.app-screen {
+  --lava-base: #f5f2fc;
+  --lava-1: #a589ea;
+  --lava-2: #f18fc0;
+  --lava-3: #fcb287;
+  --lava-4: #7eb2f8;
+  --lava-5: #81dcd5;
+  --lava-alpha: 0.62;
+  --lava-veil: rgba(255, 255, 255, 0.2);
+  background: var(--lava-base);
+}
+:root[data-theme="dark"] .app-screen {
+  --lava-base: var(--night-base);
+  --lava-1: var(--night-1);
+  --lava-2: var(--night-2);
+  --lava-3: var(--night-3);
+  --lava-4: var(--night-4);
+  --lava-5: var(--night-5);
+  --lava-alpha: 0.42;
+  --lava-veil: transparent;
+}
+
+/* In the journey the stage paints itself; only its words need to know. */
+.ground-stage {
+  background: none;
 }
 
 @theme inline {
@@ -155,11 +299,16 @@
   --color-warn-soft: var(--warn-soft);
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
+  --color-shade: var(--shade);
+  --color-lilac: var(--c-lilac);
+  --color-pink: var(--c-pink);
+  --color-teal: var(--c-teal);
+  --color-blue: var(--c-blue);
+  --color-violet: var(--c-violet);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
 
-  /* One easing for everything that moves: fast out, long settle. */
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -167,19 +316,20 @@
    Base
    ========================================================================== */
 
-/* No page scrollbar. The page still scrolls by wheel, trackpad, touch and
-   keys, and on the home page the timeline down the right edge shows where
-   you are. `scrollbar-width` covers Firefox, Chrome and Safari 18.2+; the
-   pseudo-element covers older WebKit. The features carousel hides its own
-   the same way. */
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  scrollbar-width: none;
 }
 
-html::-webkit-scrollbar {
-  display: none;
+/* From lg up the rail on the right shows where you are, so the page scrollbar
+   goes. Phones keep theirs. */
+@media (min-width: 64rem) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,141 +339,798 @@ html::-webkit-scrollbar {
 }
 
 body {
-  background: var(--background);
+  background: var(--lava-base);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-weight: 450;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--c-violet);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+/* The page's side gutter, shared by every full-width band. */
+.gutter {
+  padding-inline: max(1.25rem, env(safe-area-inset-left), 4.4vw);
 }
 
 /* ==========================================================================
-   Type scale
-   Semibold, tight, and never louder than it needs to be.
+   Type: one family, Mona Sans, at two widths. Titles are as wide and heavy as
+   it goes; everything you read is its normal width.
    ========================================================================== */
 
+.t-poster,
+.t-display,
+.t-title,
+.t-head {
+  font-stretch: 125%;
+  font-weight: 850;
+  text-wrap: balance;
+}
+
+.t-poster {
+  font-size: clamp(2.6rem, min(14.4vw, 11svh), 5.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.032em;
+}
+@media (min-width: 64rem) {
+  .t-poster {
+    font-size: clamp(4rem, min(9vw, 17svh), 11rem);
+  }
+}
+
 .t-display {
-  font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5rem);
-  line-height: 1.02;
-  font-weight: 600;
-  letter-spacing: -0.042em;
+  font-size: clamp(2.5rem, 0.9rem + 6.4vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.032em;
 }
 
 .t-title {
-  font-size: clamp(2rem, 1.25rem + 2.6vw, 3.4rem);
+  font-size: clamp(2.05rem, 1.1rem + 3.7vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.t-head {
+  font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.25rem);
   line-height: 1.05;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.024em;
 }
 
 .t-lead {
-  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
-  line-height: 1.5;
-  letter-spacing: -0.012em;
-  color: var(--muted);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  line-height: 1.42;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
-/* Used at most once every three sections. */
-.t-eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--accent);
+@media (orientation: landscape) and (max-height: 31rem) {
+  .t-poster,
+  .t-title {
+    font-size: 2rem;
+  }
+  .t-lead {
+    font-size: 1rem;
+  }
 }
 
 /* ==========================================================================
-   Buttons
+   The hop: how anything on the page arrives. Up past its place, down with a
+   little squash, still.
+   ========================================================================== */
+
+@keyframes hop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(0.7em) scaleY(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-0.2em) scaleY(1.08);
+  }
+  72% {
+    transform: translateY(0) scaleY(0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* For something already in place that hops where it stands. */
+@keyframes hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scaleY(0.86);
+  }
+  50% {
+    transform: translateY(-0.34em) scaleY(1.05);
+  }
+  80% {
+    transform: scaleY(0.9);
+  }
+}
+
+/* Words that hop in one after another (HopWords.tsx). */
+.hop-words > span {
+  display: inline-block;
+  transform-origin: 50% 90%;
+}
+[data-on="true"] .hop-words > span,
+.hop-words[data-on="true"] > span {
+  animation: hop-in 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+[data-on="false"] .hop-words > span,
+.hop-words[data-on="false"] > span {
+  opacity: 0;
+}
+
+/* Scroll reveal. Visible by default; Reveal.tsx opts elements in once
+   JavaScript is confirmed. */
+.reveal {
+  transform-origin: 50% 100%;
+}
+.reveal[data-visible="false"] {
+  opacity: 0;
+}
+.reveal[data-visible="true"] {
+  animation: hop-in-block 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes hop-in-block {
+  0% {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-9px);
+  }
+  78% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-on="true"] .hop-words > span,
+  .hop-words[data-on="true"] > span,
+  .reveal[data-visible="true"] {
+    animation: none;
+  }
+  .reveal[data-visible="false"] {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Buttons: solid keys. They hop when you point at them and squash when
+   pressed.
    ========================================================================== */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0 1.4rem;
+  border-radius: 14px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-stretch: 110%;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    transform 0.2s var(--ease-out-soft),
-    background-color 0.2s var(--ease-out-soft),
-    color 0.2s var(--ease-out-soft),
-    opacity 0.2s var(--ease-out-soft);
+  transform-origin: 50% 100%;
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scaleY(0.88);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover:not(:active) {
+    animation: btn-hop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+}
+@keyframes btn-hop {
+  25% {
+    transform: scaleY(0.92);
+  }
+  55% {
+    transform: translateY(-7px) scaleY(1.03);
+  }
+  85% {
+    transform: scaleY(0.95);
+  }
 }
 
 .btn-ink {
   background: var(--ink);
   color: var(--on-ink);
-  padding: 0.8rem 1.5rem;
 }
 
-.btn-ink:hover {
-  opacity: 0.86;
-}
-
-/* The ink button turned over, for use on an ink surface (the footer). */
-.btn-on-ink {
-  background: var(--on-ink);
-  color: var(--ink);
-  padding: 0.95rem 1.75rem;
-  font-size: 16px;
-}
-
-.btn-on-ink:hover {
-  opacity: 0.86;
+/* The labels stuck to the page's edges. The thin edge keeps them apart from
+   an ink-coloured section passing underneath. */
+.tab {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-ink) 24%, var(--ink));
 }
 
 .btn-quiet {
-  color: var(--foreground);
-  padding: 0.8rem 1.1rem;
-}
-
-.btn-quiet:hover {
-  color: var(--accent);
+  box-shadow: inset 0 0 0 2.5px currentColor;
 }
 
 .btn[aria-disabled="true"] {
   cursor: default;
 }
 
-/* ==========================================================================
-   Surfaces
-   A card is used only where lifting something off the page means something.
-   ========================================================================== */
+/* A link in running text or on its own. */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.link:hover {
+  text-decoration-thickness: 4px;
+}
 
+/* A plain surface, for the one thing that floats: the "Get the app" tray. */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
 }
 
 /* ==========================================================================
-   Long-form text pages (privacy, terms, support, join)
+   The journey
+   ========================================================================== */
+
+/* The roads along the bottom. Each closes (a line runs through its name) as
+   the message moves on to the next. */
+.road {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.125rem);
+  color: #fff;
+  transition: color 0.25s;
+}
+.road::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--road);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--ease-out-soft);
+}
+.road[data-state="open"]::before {
+  transform: none;
+}
+.road[data-state="open"] {
+  color: #141014;
+}
+.road[data-state="closed"] {
+  color: #a49da6;
+}
+.road > span {
+  position: relative;
+}
+.road > span::after {
+  content: "";
+  position: absolute;
+  left: -0.25em;
+  right: -0.25em;
+  top: 52%;
+  height: 0.16em;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.4s var(--ease-out-soft);
+}
+.road[data-state="closed"] > span::after {
+  transform: none;
+}
+.road:focus-visible {
+  outline-offset: -6px;
+}
+
+/* ==========================================================================
+   Phones that stand on the page with a real screenshot in them.
+   ========================================================================== */
+
+.device {
+  position: relative;
+  aspect-ratio: 644 / 1400;
+  padding: 2.4%;
+  border-radius: 15% / 7%;
+  background: #141014;
+}
+.device-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 13% / 6%;
+}
+:root[data-theme="dark"] .device {
+  background: #3a343d;
+}
+
+/* ==========================================================================
+   Features
+   ========================================================================== */
+
+/* The sign-up code: six figures that hop over from the text message. */
+.code-digit {
+  display: inline-block;
+  transform-origin: 50% 88%;
+}
+[data-on="false"] .code-digit {
+  opacity: 0;
+}
+[data-on="true"] .code-digit {
+  animation: digit-in 0.7s linear both;
+  animation-delay: calc(0.25s + var(--i) * 0.13s);
+}
+@keyframes digit-in {
+  0% {
+    opacity: 0;
+    transform: translate(-1.5em, 0.1em) scale(0.3);
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(-0.78em, -0.46em) scale(0.72) rotate(-12deg);
+  }
+  62% {
+    transform: translate(0, 0) scale(1.05, 0.74);
+  }
+  78% {
+    transform: translate(0, -0.09em) scale(0.97, 1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(9deg) scale(2.6);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+.stamp {
+  transform: rotate(-8deg);
+}
+[data-on="false"] .stamp {
+  opacity: 0;
+}
+[data-on="true"] .stamp {
+  animation: stamp-in 0.34s 1.75s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+/* The long line of everything else: point at a phrase and it jumps. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .phrase .hop-words > span {
+    transition: translate 0.38s calc(var(--i) * 40ms) cubic-bezier(0.34, 2.2, 0.5, 1);
+  }
+  .phrase:hover {
+    color: var(--accent);
+  }
+  .phrase:hover .hop-words > span {
+    translate: 0 -0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-on="true"] .code-digit,
+  [data-on="true"] .stamp {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Keys: Alex's new digits hop in, and a scan runs across both halves.
+   ========================================================================== */
+
+.key-digit {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: hop-in 0.5s calc(var(--i) * 26ms) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.key-checked {
+  transform-origin: 50% 85%;
+  animation: hop 0.4s var(--d) cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.key-scan::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 100%;
+  border-radius: 9px;
+  background: #fff;
+}
+.key-scan {
+  animation: key-scan 1.8s linear both;
+}
+@keyframes key-scan {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key-digit,
+  .key-checked {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Transparency: the envelope. data-stage is 0 letter out, 1 sealed and turned
+   to its address, 2 held up to the light, 3 shredded.
+   ========================================================================== */
+
+.envelope {
+  --envelope: #ffffff;
+  --envelope-line: #d9cffa;
+  --envelope-flap: #e4dbff;
+  --envelope-deep: #b7a4f5;
+  --envelope-ink: #141014;
+  position: relative;
+  width: min(100%, 640px, 46svh);
+  aspect-ratio: 600 / 390;
+  container-type: inline-size;
+  perspective: 1600px;
+  color: var(--envelope-ink);
+  margin-top: 6%;
+}
+@media (min-width: 40rem) {
+  .envelope {
+    width: min(100%, 640px, 54svh);
+  }
+}
+@media (min-width: 64rem) {
+  .envelope {
+    width: min(100%, 700px, 92svh);
+    margin-top: 5%;
+  }
+}
+@media (orientation: landscape) and (max-height: 31rem) {
+  .envelope {
+    width: min(100%, 84svh);
+    margin-top: 0;
+  }
+}
+:root[data-theme="dark"] .envelope {
+  --envelope: #a78cff;
+  --envelope-line: #7d5df0;
+  --envelope-flap: #8f6bff;
+  --envelope-deep: #4a2ba0;
+}
+
+.envelope-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateY(18%);
+  transition: transform 0.75s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.envelope[data-stage="1"] .envelope-turn {
+  transition-delay: 0.62s;
+}
+.envelope:not([data-stage="0"]) .envelope-turn {
+  transform: rotateY(180deg) rotate(3deg);
+}
+.envelope-side {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.envelope-front {
+  transform: rotateY(180deg);
+}
+
+.envelope-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.3cqw;
+  background: var(--envelope-deep);
+}
+.envelope-letter {
+  position: absolute;
+  inset: 5% 6% 4%;
+  border-radius: 2.4cqw;
+  background: #fff;
+  transform: translateY(-31%);
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.envelope-letter > span {
+  position: absolute;
+  right: 6%;
+  top: 11%;
+  padding: 0.55em 1em;
+  border-radius: 1.4em;
+  border-top-right-radius: 0.35em;
+  background: var(--c-violet);
+  color: #fff;
+  font-size: 5.6cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.envelope:not([data-stage="0"]) .envelope-letter {
+  transform: none;
+}
+.envelope-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  transform-origin: 50% 0;
+  transform: rotateX(180deg);
+  z-index: -1;
+  transition:
+    transform 0.4s 0.05s cubic-bezier(0.5, 0, 0.2, 1),
+    z-index 0s 0.2s;
+}
+.envelope:not([data-stage="0"]) .envelope-flap {
+  transform: none;
+  z-index: 2;
+  transition-delay: 0.32s, 0.5s;
+}
+
+.envelope-strip {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 12 + 0.6px);
+  height: 100%;
+  overflow: hidden;
+  transition: none;
+}
+.envelope-address {
+  position: absolute;
+  top: 0;
+  width: 1200%;
+  height: 100%;
+  border-radius: 4.3cqw;
+  background: var(--envelope);
+}
+.envelope-address dl {
+  position: absolute;
+  left: 6.5%;
+  bottom: 9%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35em 0.9em;
+  align-items: baseline;
+  font-size: 4.9cqw;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  transition: opacity 0.3s;
+}
+.envelope-address dt {
+  font-weight: 500;
+}
+.envelope-address dd {
+  font-weight: 850;
+  font-stretch: 115%;
+}
+.envelope[data-stage="2"] .envelope-address dl {
+  opacity: 0.28;
+}
+.envelope-stamp {
+  position: absolute;
+  right: 6%;
+  top: 9%;
+  width: 16cqw;
+  height: 18cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lava-still);
+}
+/* The perforation: paper-coloured dots centred on the stamp's edge. */
+.envelope-stamp::before {
+  content: "";
+  position: absolute;
+  inset: -1cqw;
+  background: radial-gradient(circle, var(--envelope) 0.62cqw, transparent 0.68cqw) 0 0 / 2cqw 2cqw;
+}
+.envelope-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 1cqw;
+  background: var(--lava-still);
+}
+.envelope-stamp > svg {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+}
+
+/* A dark lens over the paper: through it, only what is really in there. The
+   text moves against the lens, so it stays put on the paper. */
+.envelope-lens {
+  position: absolute;
+  left: 27%;
+  top: 9%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #141014;
+  border: 1.5cqw solid #141014;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.5, 1);
+  animation: lens 7s ease-in-out infinite;
+}
+.envelope[data-stage="2"] .envelope-lens {
+  transform: none;
+  transition-delay: 0.15s;
+}
+.envelope-lens > p {
+  position: absolute;
+  left: -60%;
+  top: -10%;
+  width: 220%;
+  word-break: break-all;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 3.7cqw;
+  line-height: 1.5;
+  color: #fff;
+  animation: lens-text 7s ease-in-out infinite;
+}
+@keyframes lens {
+  0%,
+  100% {
+    translate: -22cqw 4cqw;
+  }
+  50% {
+    translate: 22cqw 0;
+  }
+}
+@keyframes lens-text {
+  0%,
+  100% {
+    translate: 22cqw -4cqw;
+  }
+  50% {
+    translate: -22cqw 0;
+  }
+}
+
+.envelope[data-stage="3"] .envelope-strip {
+  animation: shred 1.15s var(--delay) cubic-bezier(0.55, 0, 0.9, 0.7) both;
+}
+@keyframes shred {
+  0% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(-3%);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(190%) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+.envelope-gone {
+  position: absolute;
+  inset: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.7cqw dashed #fff;
+  border-radius: 4.3cqw;
+  color: #fff;
+  font-size: 5cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  opacity: 0;
+}
+.envelope[data-stage="3"] .envelope-gone {
+  opacity: 1;
+  transition: opacity 0.4s 1.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .envelope[data-stage="3"] .envelope-front {
+    visibility: hidden;
+  }
+}
+
+/* ==========================================================================
+   Security: every byte is a key you can press.
+   ========================================================================== */
+
+.byte {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.9em;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.byte:hover {
+  background: var(--shade);
+  transform: translateY(-3px);
+}
+@keyframes byte-fall {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(-10px) rotate(calc(var(--r) * -0.2));
+  }
+  100% {
+    transform: translate(var(--dx), 420px) rotate(var(--r));
+    opacity: 0;
+  }
+}
+.bytes[data-dropped="true"] .byte {
+  animation: byte-fall 0.9s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  animation-delay: var(--d);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bytes[data-dropped="true"] .byte {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* ==========================================================================
+   Long-form text pages (privacy, terms, support, accessibility)
    Plain semantic HTML inside `.legal` picks these up, so the pages stay
    readable as documents rather than carrying utility classes on every line.
    ========================================================================== */
 
 .legal h2 {
-  margin-top: 3.25rem;
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.024em;
+  margin-top: 4.5rem;
+  padding-top: 1.1rem;
+  border-top: 4px solid var(--foreground);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  line-height: 1.05;
+  font-weight: 850;
+  font-stretch: 120%;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .legal > h2:first-child {
@@ -331,22 +1138,23 @@ body {
 }
 
 .legal h3 {
-  margin-top: 2rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.016em;
+  margin-top: 2.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.018em;
 }
 
 .legal p,
 .legal li {
-  font-size: 15.5px;
-  line-height: 1.7;
+  font-size: 1.0625rem;
+  line-height: 1.62;
   color: var(--muted);
 }
 
 .legal p {
   margin-top: 1rem;
-  max-width: 68ch;
+  max-width: 66ch;
 }
 
 .legal ul,
@@ -354,44 +1162,48 @@ body {
   margin-top: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.65rem;
   list-style: none;
 }
 
 .legal li {
   position: relative;
-  padding-left: 1.15rem;
-  max-width: 68ch;
+  padding-left: 1.4rem;
+  max-width: 66ch;
 }
 
 .legal li::before {
   content: "";
   position: absolute;
-  top: 0.7em;
+  top: 0.55em;
   left: 0;
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
-  background: var(--accent);
-  opacity: 0.6;
+  background: var(--mark, var(--c-lilac));
 }
 
 .legal strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--foreground);
 }
 
 .legal code {
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.82em;
   white-space: nowrap;
   color: var(--foreground);
 }
 
 .legal a {
-  color: var(--accent);
+  color: var(--foreground);
+  font-weight: 600;
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+.legal a:hover {
+  text-decoration-thickness: 4px;
 }
 
 .legal hr {
@@ -401,11 +1213,10 @@ body {
 }
 
 .legal .legal-note {
-  margin-top: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--surface);
+  margin-top: 1.75rem;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem 1.4rem;
+  background: var(--surface-sunken);
 }
 
 .legal .legal-note p:first-child {
@@ -413,510 +1224,21 @@ body {
 }
 
 /* ==========================================================================
-   Scroll reveal: opt-in, transform/opacity only, reduced-motion safe
+   Footer: the name across the whole page, standing on its bottom edge.
    ========================================================================== */
 
-/* Visible by default. Reveal.tsx opts elements in once JS is confirmed. */
-.reveal {
-  transition:
-    opacity 0.8s var(--ease-out-soft),
-    transform 0.8s var(--ease-out-soft);
-}
-
-.reveal[data-visible="false"] {
-  opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  will-change: opacity, transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal[data-visible="false"] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* "How it travels" is where visitors learn the page scrolls, so it moves a
-   little. The arrow nudges down every 2.5 seconds: two soft beats, then a
-   rest. Every 5 seconds a line runs under the words from left to right, and
-   the arrow's beat lands just as the line leaves, so the motion reads as one:
-   along, then down. Both animate transform, so the arrow's hover nudge
-   (Tailwind's translate) still adds on top. */
-@keyframes nudge-down {
-  0%,
-  44%,
-  100% {
-    transform: translateY(0);
-  }
-  11% {
-    transform: translateY(5px);
-  }
-  22% {
-    transform: translateY(0);
-  }
-  33% {
-    transform: translateY(3px);
-  }
-}
-
-.nudge-down {
-  animation: nudge-down 2.5s ease-in-out 1s infinite;
-}
-
-/* The line grows from the left, holds, then its tail runs after its head and
-   it leaves on the right: translateX(100%) is the width of the words, so the
-   right end stays put while the left catches up. It starts 1.2 s before one
-   of the arrow's beats (2.3 s = 1 s + 2.5 s - 1.2 s). */
-@keyframes underline-sweep {
-  0% {
-    transform: translateX(0) scaleX(0);
-  }
-  12%,
-  18% {
-    transform: translateX(0) scaleX(1);
-  }
-  30%,
-  100% {
-    transform: translateX(100%) scaleX(0);
-  }
-}
-
-.sweep-underline {
-  position: relative;
-}
-
-.sweep-underline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  border-radius: 999px;
-  background: currentColor;
-  transform-origin: left;
-  transform: scaleX(0);
-  animation: underline-sweep 5s cubic-bezier(0.65, 0, 0.35, 1) 2.3s infinite;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nudge-down {
-    animation: none;
-  }
-
-  /* Without the motion, the line simply stays. */
-  .sweep-underline::after {
-    animation: none;
-    transform: none;
-  }
-}
-
-/* ==========================================================================
-   Device frame
-   A thin black bezel around a real screenshot. The screenshot carries its
-   own status bar and Dynamic Island, so nothing is drawn on top of it.
-   ========================================================================== */
-
-/* The box the phone, its halo and its cards hang off, with its width and
-   height written out. Left to shrink-wrap the phone, its width came from the
-   phone's aspect ratio and percentage height, which Safari's first layout
-   reads as zero: the phone started at the middle of the screen and the
-   notification hung off the left edge. On phones the height follows the slot
-   the frame sits in (cqh), so the slot is a size container. The 644 / 1400 is
-   .device's aspect ratio. */
-.device-slot {
-  container-type: size;
-}
-
-.device-frame {
-  --device-h: min(480px, 100cqh - 0.5rem);
-  position: relative;
-  flex: none;
-  height: var(--device-h);
-  width: calc(var(--device-h) * 644 / 1400);
-}
-
-/* Tailwind's lg, where the scene turns into two columns. */
-@media (min-width: 64rem) {
-  .device-frame {
-    --device-h: min(72svh, 680px);
-  }
-}
-
-.device {
-  position: relative;
-  aspect-ratio: 644 / 1400;
-  padding: 2.4%;
-  border-radius: 15% / 7%;
-  background: #0c0c0f;
-  box-shadow:
-    var(--shadow-phone),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.device-screen {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 13% / 6%;
-  background: #0c0c0f;
-}
-
-/* The screenshot's own colours, blurred into a halo behind the phone. It is
-   the only place the app's aurora touches the page, and it changes with the
-   screen. Lives inside a pinned element, never a scrolling one.
-
-   The blur is baked into the image (scripts/make-glows.py) rather than done
-   with filter: blur(), which Safari clipped to the image's own box on first
-   paint: a pale rectangle sat behind the phone until the first scroll. The
-   image carries its soft edge inside it, so its box reaches well past the
-   phone on every side; the numbers are the ones the script prints. */
-.device-glow {
-  position: absolute;
-  left: -90%;
-  top: -25.12%;
-  width: 280%;
-  max-width: none;
-  height: 166.24%;
-  z-index: -1;
-  opacity: var(--glow-opacity);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .device-glow {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Top bar: a full-width row at the top of the page, a floating pill once
-   scrolled. Nav.tsx flips data-floating; everything else is a transition
-   between the two shapes, on one easing, so it reads as a single morph.
-   ========================================================================== */
-
-.nav-pill {
-  --nav-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  height: 59px;
-  max-width: 72rem;
-  margin-top: 0;
-  padding: 0 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  transition:
-    max-width 0.6s var(--nav-ease),
-    height 0.6s var(--nav-ease),
-    margin-top 0.6s var(--nav-ease),
-    padding 0.6s var(--nav-ease),
-    background-color 0.45s ease,
-    border-color 0.45s ease,
-    box-shadow 0.6s var(--nav-ease);
-}
-
-@media (min-width: 640px) {
-  .nav-pill {
-    padding: 0 0.75rem;
-  }
-}
-
-/* Floating, the pill is the same size as the Journey's stage bar (StageBar
-   in Journey.tsx): its height is a 1px border, 4px of padding and a button
-   of 13px text (12.5px on phones), and its width is what those four labels
-   come to. The button inside sits like the bar's active stage, 4px from the
-   edge. Change the two together. */
-.nav-pill[data-floating="true"] {
-  height: 44.75px;
-  max-width: 306.5px;
-  margin-top: calc(0.75rem - 5px);
-  padding: 0 0.25rem 0 1rem;
-  background: var(--nav-bg);
-  border-color: var(--border);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-@media (min-width: 640px) {
-  .nav-pill[data-floating="true"] {
-    height: 45.5px;
-    max-width: 346.5px;
-    padding: 0 0.25rem 0 1.125rem;
-  }
-}
-
-/* "Get the app": the ink button, then the size of a stage button once the
-   bar floats. */
-.nav-cta {
-  gap: 0.375rem;
-  padding: 0.5rem 1rem;
-  transition:
-    transform 0.2s var(--ease-out-soft),
-    opacity 0.2s var(--ease-out-soft),
-    font-size 0.6s var(--nav-ease),
-    padding 0.6s var(--nav-ease);
-}
-
-.nav-pill[data-floating="true"] .nav-cta {
-  font-size: 12.5px;
-  padding: 0.5rem 0.875rem;
-}
-
-@media (min-width: 640px) {
-  .nav-pill[data-floating="true"] .nav-cta {
-    font-size: 13px;
-    padding: 0.5rem 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-pill,
-  .nav-cta {
-    transition: none;
-  }
-}
-
-/* ==========================================================================
-   Footer reveal (home page): the page sits above the footer and scrolls away
-   to uncover it, the footer pinned to the bottom of the screen underneath.
-   Only where the footer fits on screen: taller than the viewport, its top
-   would stay hidden under the page for good.
-   ========================================================================== */
-
-@media (min-height: 40rem) {
-  .footer-reveal {
-    position: sticky;
-    bottom: 0;
-    z-index: 0;
-  }
-}
-
-/* The page's bottom edge, which slides off the footer on the home page:
-   faded over the empty space below the last chapter, so the footer shows
-   through gradually. Where the footer is not underneath (short screens),
-   the page colour sits behind and the fade is invisible.
-   Done with <main>'s own background rather than mask-image: a mask on the
-   whole page made the browser render all of <main> offscreen and mask it on
-   every scroll frame. The last chapter keeps its bottom padding (well over
-   160px) clear of content, so only the background needs to fade. */
-.fade-into-footer {
-  background: linear-gradient(
-    to bottom,
-    var(--background) calc(100% - 160px),
-    transparent
-  );
-}
-
-/* ==========================================================================
-   Footer: the app's lava backdrop (BackgroundThemeView, Aurora preset) seen
-   through liquid glass that spans the whole footer. Light mode lightens the
-   palette toward white over a pale violet base, as LavaBackground.swift
-   does; dark mode uses it as-is over near-black. The top fades in from the
-   page colour so there is no hard edge. Blobs are soft radial gradients (no
-   filter: blur, so it stays cheap) drifting on slow, out-of-step loops.
-   ========================================================================== */
-
-:root {
-  --lava-base: #f6f2fd;
-  --lava-1: #9d7fe8;
-  --lava-2: #f085ba;
-  --lava-3: #fcab7c;
-  --lava-4: #72abf7;
-  --lava-5: #76d9d1;
-  --lava-alpha: 0.6;
-  --glass-bg: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.38),
-    rgba(255, 255, 255, 0.18)
-  );
-  --glass-sheen: rgba(255, 255, 255, 0.45);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --lava-base: #0a0817;
-    --lava-1: #5c29d9;
-    --lava-2: #e6338c;
-    --lava-3: #fa7324;
-    --lava-4: #1473f2;
-    --lava-5: #1abfb3;
-    --lava-alpha: 0.32;
-    --glass-bg: linear-gradient(
-      180deg,
-      rgba(24, 20, 40, 0.3),
-      rgba(10, 8, 23, 0.45)
-    );
-    --glass-sheen: rgba(255, 255, 255, 0.06);
-  }
-}
-
-:root[data-theme="dark"] {
-  --lava-base: #0a0817;
-  --lava-1: #5c29d9;
-  --lava-2: #e6338c;
-  --lava-3: #fa7324;
-  --lava-4: #1473f2;
-  --lava-5: #1abfb3;
-  --lava-alpha: 0.32;
-  --glass-bg: linear-gradient(
-    180deg,
-    rgba(24, 20, 40, 0.3),
-    rgba(10, 8, 23, 0.45)
-  );
-  --glass-sheen: rgba(255, 255, 255, 0.06);
-}
-
-.footer-lava {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--lava-base);
-  color: var(--foreground);
-}
-
-/* The page colour melts into the lava instead of stopping at a hard edge. */
-.footer-lava::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(60%, 260px);
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    var(--background) 0%,
-    color-mix(in srgb, var(--background) 70%, transparent) 35%,
-    color-mix(in srgb, var(--background) 25%, transparent) 70%,
-    transparent 100%
-  );
-}
-
-.lava-blob {
-  position: absolute;
-  z-index: -2;
-  border-radius: 50%;
-  opacity: var(--lava-alpha);
-  background: radial-gradient(
-    closest-side,
-    var(--c) 0%,
-    var(--c) 35%,
-    transparent 100%
-  );
-  will-change: transform;
-  animation: var(--anim) ease-in-out infinite alternate;
-}
-
-.lava-blob:nth-child(1) {
-  --c: var(--lava-1);
-  width: 70vmax;
-  height: 70vmax;
-  left: -20%;
-  top: -40%;
-  --anim: lava-a 34s;
-}
-.lava-blob:nth-child(2) {
-  --c: var(--lava-2);
-  width: 55vmax;
-  height: 55vmax;
-  left: 45%;
-  top: -30%;
-  --anim: lava-b 27s;
-}
-.lava-blob:nth-child(3) {
-  --c: var(--lava-3);
-  width: 45vmax;
-  height: 45vmax;
-  left: 20%;
-  top: 35%;
-  --anim: lava-c 41s;
-}
-.lava-blob:nth-child(4) {
-  --c: var(--lava-4);
-  width: 60vmax;
-  height: 60vmax;
-  left: 60%;
-  top: 20%;
-  --anim: lava-d 30s;
-}
-.lava-blob:nth-child(5) {
-  --c: var(--lava-5);
-  width: 40vmax;
-  height: 40vmax;
-  left: -5%;
-  top: 45%;
-  --anim: lava-e 23s;
-}
-
-@keyframes lava-a {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(25%, 18%) scale(1.12);
-  }
-}
-@keyframes lava-b {
-  from {
-    transform: translate(0, 0) scale(1.05);
-  }
-  to {
-    transform: translate(-30%, 22%) scale(0.92);
-  }
-}
-@keyframes lava-c {
-  from {
-    transform: translate(0, 0) scale(0.95);
-  }
-  to {
-    transform: translate(28%, -26%) scale(1.1);
-  }
-}
-@keyframes lava-d {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(-22%, -20%) scale(1.1);
-  }
-}
-@keyframes lava-e {
-  from {
-    transform: translate(0, 0) scale(1.08);
-  }
-  to {
-    transform: translate(30%, -15%) scale(0.94);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lava-blob {
-    animation: none;
-  }
-}
-
-/* Out of sight (FooterWake.tsx): hold the blobs still and drop the blur, so
-   the covered footer costs nothing while the page scrolls over it. */
-.footer-lava[data-awake="false"] .lava-blob {
-  animation-play-state: paused;
-}
-
-.footer-lava[data-awake="false"] .footer-glass {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.footer-glass {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(36px) saturate(1.6);
-  backdrop-filter: blur(36px) saturate(1.6);
-  /* A faint sheen inside the glass; no rim, so the top edge stays soft. */
-  box-shadow: inset 0 40px 80px -40px var(--glass-sheen);
+.wordmark {
+  margin-top: 2rem;
+  padding: 9.5vw 0 0;
+  text-align: center;
+  font-size: 24.4vw;
+  font-weight: 880;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  height: calc(9.5vw + 0.93em);
+  white-space: nowrap;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
 }
