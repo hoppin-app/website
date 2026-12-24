@@ -72,7 +72,7 @@ export default function TryIt() {
   const [typing, setTyping] = useState(false);
   const [menu, setMenu] = useState<number | null>(null);
   const [done, setDone] = useState<Task[]>([]);
-  const title = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const seen = useInView(title, { once: true, amount: 0.6 });
 
   const still = usePrefersReducedMotion();
@@ -184,11 +184,11 @@ export default function TryIt() {
   };
 
   return (
-    <div className="ground ground-lava relative overflow-hidden border-b-4 border-foreground">
+    <div className="ground ground-lava relative overflow-hidden">
       <div className="gutter grid gap-x-12 gap-y-20 pb-10 pt-24 sm:pt-32 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-16 lg:pb-14 lg:pr-[max(8vw,6rem)] lg:pt-44">
-        <div ref={title} data-on={seen}>
-          <h2 id="features-title" className="t-title max-w-[9ch]">
-            <HopWords>Go on, send one.</HopWords>
+        <div>
+          <h2 ref={title} id="features-title" className="t-title max-w-[9ch]">
+            <HopWords on={seen}>Go on, send one.</HopWords>
           </h2>
           <p className="t-lead mt-4 max-w-[36ch] lg:mt-6">
             Two pretend phones, and Alex is a script. Nothing you write leaves this page.
@@ -453,6 +453,7 @@ function useCourier(still: boolean) {
     const rabbit = new Hopper();
     const phones = { yours: yours.current!, theirs: theirs.current! };
     const tops: Record<Side, Point> = { yours: { x: 0, y: 0 }, theirs: { x: 0, y: 0 } };
+    let size = { w: 0, h: 0 };
     let high = 80;
     let color = "";
     let time = 0;
@@ -467,6 +468,7 @@ function useCourier(still: boolean) {
     const measure = () => {
       const frame = canvas.getBoundingClientRect();
       const ratio = Math.min(2, window.devicePixelRatio || 1);
+      size = { w: frame.width, h: frame.height };
       canvas.width = Math.round(frame.width * ratio);
       canvas.height = Math.round(frame.height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -537,7 +539,9 @@ function useCourier(still: boolean) {
     };
 
     const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // In CSS pixels, like everything drawn here: zoomed out, there are more of
+      // those than canvas pixels, and the rest would never be wiped.
+      ctx.clearRect(0, 0, size.w, size.h);
       if (!rabbit.visible && !trail.length && !rings.length) return;
       // Climbing out of a phone or dropping into one, it is behind the glass.
       canvas.style.zIndex = rabbit.visible && rabbit.behind ? "0" : "";

@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
+import { ArrowCounterClockwiseIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { HopMark } from "./HopMark";
 import HopWords from "./HopWords";
 import WorldCanvas from "./WorldCanvas";
 import { usePrefersReducedMotion } from "./motion";
+import { runWhileVisible } from "./world/rabbit";
 import type { Scene, Tone, View } from "./world/World";
 
 /* ==========================================================================
@@ -14,6 +17,10 @@ import type { Scene, Tone, View } from "./world/World";
    message can take one by one, and the message (the rabbit) finds the next:
    the same Wi-Fi, the internet, Bluetooth, and at last the relay. The picture
    is World.ts; this file says where the phones stand in each scene.
+
+   Left alone, the story turns its own pages: each stage has a time, the bar of
+   roads fills as it passes, and then the page scrolls itself on to the next.
+   Scrolling, touching or typing holds the clock, and there is a pause button.
 
    Every stage's copy is in the DOM from the start (stacked in one grid cell
    and faded, not mounted and unmounted), so screen readers and crawlers get
@@ -111,10 +118,12 @@ const SCENES: Scene[] = [
   },
 ];
 
-const STAGES: { id: string; road?: string; tone: Tone; title: string; body: string }[] = [
+/** `seconds`: long enough for the message to arrive and the words to be read. */
+const STAGES: { id: string; road?: string; tone: Tone; seconds: number; title: string; body: string }[] = [
   {
     id: "intro",
     tone: "home",
+    seconds: 9,
     title: "Messages that find a way.",
     body: "Encrypted on your iPhone, then sent by whichever road is open: your Wi-⁠Fi, the internet, or Bluetooth.",
   },
@@ -122,6 +131,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
     id: "wifi",
     road: "Same Wi-⁠Fi",
     tone: "pink",
+    seconds: 9,
     title: "On the same Wi-⁠Fi",
     body: "Your phones find each other and talk directly. The message never leaves the network, so there is nothing for a server to hold.",
   },
@@ -129,6 +139,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
     id: "internet",
     road: "Internet",
     tone: "teal",
+    seconds: 7,
     title: "Across the internet",
     body: "When both phones can be reached, hoppin sends the message straight from one to the other. The relay never sees it.",
   },
@@ -136,6 +147,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
     id: "bluetooth",
     road: "No signal",
     tone: "blue",
+    seconds: 10,
     title: "With no signal at all",
     body: "Texts hop between nearby hoppin phones over Bluetooth until one reaches Alex. Nobody on the way can open them. Tap a phone to switch it off.",
   },
@@ -143,6 +155,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
     id: "relay",
     road: "Later",
     tone: "dusk",
+    seconds: 13,
     title: "When Alex is offline",
     body: "The relay holds the sealed message until Alex’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
   },
@@ -155,6 +168,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
 export default function Journey() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
@@ -172,6 +186,8 @@ export default function Journey() {
     window.scrollTo({ top: top + ((index + 0.5) / STAGES.length) * travel, behavior: reduce ? "auto" : "smooth" });
   };
 
+  const { playing, ended, setPlaying } = useStoryClock(stage, active, () => scrollYProgress.get() < 1, scrollToStage, reduce);
+
   return (
     <section aria-label="How a hoppin message travels" className="pointer-events-none relative">
       {/* Without JavaScript nothing scrolls the story, so don't leave a tall
@@ -188,6 +204,7 @@ export default function Journey() {
             z-[-1]: Safari colours its bars from a pinned box unless it is
             behind the page, and would keep the first colour it saw. */}
         <div
+          ref={stage}
           className="ground pointer-events-auto sticky top-0 z-[-1] h-svh min-h-120 overflow-hidden flat:min-h-80"
         >
           <WorldCanvas scenes={SCENES} scene={active} floor={BAR} beside />
@@ -208,7 +225,7 @@ export default function Journey() {
                       </h1>
                       <p className="t-lead mt-4 max-w-[34ch] flat:mt-2.5 lg:mt-6 lg:max-w-[36ch]">{stage.body}</p>
                       <div className={`mt-5 flex flex-wrap gap-2.5 flat:mt-3.5 flat:flex-nowrap lg:mt-7 ${on ? "pointer-events-auto" : ""}`}>
-                        <button type="button" onClick={() => scrollToStage(1)} className="btn btn-quiet" tabIndex={on ? 0 : -1}>
+                        <button type="button" onClick={() => scrollToStage(1)} className="btn btn-quiet btn-timed" tabIndex={on ? 0 : -1}>
                           How it travels
                         </button>
                       </div>
@@ -226,32 +243,142 @@ export default function Journey() {
             })}
           </div>
 
-          <nav aria-label="Ways a message travels" className="absolute inset-x-0 bottom-0 h-14 bg-(--bar)">
-            <ol className="grid h-full grid-cols-4">
-              {STAGES.map((stage, i) =>
-                stage.road ? (
-                  <li key={stage.id}>
-                    <button
-                      type="button"
-                      onClick={() => scrollToStage(i)}
-                      aria-current={i === active ? "step" : undefined}
-                      data-state={i === active ? "open" : i < active ? "closed" : "ahead"}
-                      className="road"
-                      style={
-                        {
-                          "--road": `var(--c-${stage.tone})`,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span>{stage.road}</span>
-                    </button>
-                  </li>
-                ) : null,
-              )}
-            </ol>
+          <nav aria-label="Ways a message travels" className="absolute inset-x-0 bottom-0 flex h-14 bg-(--bar)">
+            <div className="relative flex-1">
+              <ol className="grid h-full grid-cols-4">
+                {STAGES.map((stage, i) =>
+                  stage.road ? (
+                    <li key={stage.id}>
+                      <button
+                        type="button"
+                        onClick={() => scrollToStage(i)}
+                        aria-current={i === active ? "step" : undefined}
+                        data-state={i === active ? "open" : i < active ? "closed" : "ahead"}
+                        className="road"
+                        style={{ "--road": `var(--c-${stage.tone})`, "--i": i - 1 } as React.CSSProperties}
+                      >
+                        <span>{stage.road}</span>
+                        <span aria-hidden className="road-fill">
+                          {stage.road}
+                        </span>
+                      </button>
+                    </li>
+                  ) : null,
+                )}
+              </ol>
+              <HopMark className="road-rabbit" />
+            </div>
+            {!reduce && (
+              <button
+                type="button"
+                className="road-pause"
+                aria-label={ended ? "Play the story again" : playing ? "Pause the story" : "Play the story"}
+                onClick={() => {
+                  if (ended) scrollToStage(1);
+                  setPlaying(ended || !playing);
+                }}
+              >
+                {ended ? <ArrowCounterClockwiseIcon weight="bold" /> : playing ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
+              </button>
+            )}
           </nav>
         </div>
       </div>
     </section>
   );
+}
+
+/** How long scrolling, a touch or a key holds the clock, in milliseconds. */
+const HOLD = 2500;
+
+/** Counts each stage's seconds and then calls `goTo` with the next one. What it
+    shows goes straight into CSS variables on `stage`, not through React:
+    --tip, how far along the four roads (0 to 4); --up and --facing, the small
+    rabbit on the end of it; and --lead, how much of the hero's time is gone. */
+function useStoryClock(
+  stage: React.RefObject<HTMLDivElement | null>,
+  active: number,
+  pinned: () => boolean,
+  goTo: (index: number) => void,
+  still: boolean,
+) {
+  const [playing, setPlaying] = useState(true);
+  const [ended, setEnded] = useState(false);
+  const clock = useRef({ stage: 0, gone: 0, tip: 0, asked: false, heldUntil: 0 });
+  // The latest of what the loop reads, so that it need not start over.
+  const now = useRef({ active, playing, pinned, goTo });
+  useEffect(() => {
+    now.current = { active, playing, pinned, goTo };
+  });
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || !still) return;
+    // Nothing moves by itself: the road you are on is simply filled in.
+    el.style.setProperty("--tip", String(active));
+  }, [stage, still, active]);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || still) return;
+    const c = clock.current;
+    let held = false;
+
+    const tick = (dt: number) => {
+      const { active, playing, goTo } = now.current;
+      const { seconds } = STAGES[active];
+      const last = active === STAGES.length - 1;
+      if (c.stage !== active) {
+        Object.assign(c, { stage: active, gone: 0, asked: false });
+        setEnded(false);
+      }
+      if (held) {
+        // Never turn the page the moment someone lets go of it.
+        if (!last) c.gone = Math.min(c.gone, seconds - 2);
+        c.asked = false;
+      } else if (playing) c.gone = Math.min(seconds, c.gone + dt);
+      if (c.gone >= seconds && !c.asked) {
+        c.asked = true;
+        if (last) setEnded(true);
+        else goTo(active + 1);
+      }
+
+      // One hop a second: forward in the air, still on the ground.
+      const at = Math.min(c.gone, seconds - 0.001);
+      const air = Math.min(1, (at % 1) / 0.5);
+      const along = (Math.floor(at) + air * air * (3 - 2 * air)) / seconds;
+      const target = active === 0 ? 0 : active - 1 + along;
+      const behind = target - c.tip;
+      c.tip += behind * (1 - Math.exp(-dt * 11));
+      const leap = Math.min(1, Math.abs(behind) / 0.4);
+      el.style.setProperty("--tip", c.tip.toFixed(4));
+      el.style.setProperty("--up", `${(-(active === 0 ? 0 : 4 * air * (1 - air)) * 9 - leap * 20).toFixed(2)}px`);
+      el.style.setProperty("--facing", behind < -0.03 ? "-1" : "1");
+      el.style.setProperty("--lead", active === 0 ? (c.gone / seconds).toFixed(4) : "0");
+    };
+    const look = () => {
+      const focus = document.activeElement;
+      held =
+        performance.now() < c.heldUntil ||
+        !now.current.pinned() ||
+        !!document.querySelector('[role="dialog"]') ||
+        // Someone going through it by keyboard sets their own pace.
+        (!!focus && el.contains(focus) && focus.matches(":focus-visible:not(.road-pause)"));
+    };
+
+    const hold = (event: Event) => {
+      const button = event.target instanceof Element && event.target.closest("button");
+      if (button && event.type !== "wheel" && event.type !== "touchmove") return;
+      c.heldUntil = performance.now() + HOLD;
+    };
+    const events = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+    for (const name of events) window.addEventListener(name, hold, { passive: true });
+    const stop = runWhileVisible(el, tick, look);
+    return () => {
+      stop();
+      for (const name of events) window.removeEventListener(name, hold);
+    };
+  }, [stage, still]);
+
+  return { playing, ended, setPlaying };
 }

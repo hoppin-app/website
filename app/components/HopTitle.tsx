@@ -56,9 +56,11 @@ export default function HopTitle({
       return l ? { x: l.x, y: top(l) } : { x: -height, y: 0 };
     };
 
+    let area = { w: 0, h: 0 };
     const measure = () => {
       const frame = canvas.getBoundingClientRect();
       const ratio = Math.min(2, window.devicePixelRatio || 1);
+      area = { w: frame.width, h: frame.height };
       canvas.width = Math.round(frame.width * ratio);
       canvas.height = Math.round(frame.height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -123,7 +125,7 @@ export default function HopTitle({
         const s = l.squash.x;
         l.el.style.transform = Math.abs(s) < 0.002 ? "" : `scale(${1 + s * 0.1}, ${1 - s * 0.24})`;
       }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, area.w, area.h); // in CSS pixels, as it is drawn
       hopper.draw(ctx, height, color);
     };
 

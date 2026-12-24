@@ -461,13 +461,9 @@ body {
   opacity: 0;
 }
 
-/* Scroll reveal. Visible by default; Reveal.tsx opts elements in once
-   JavaScript is confirmed. */
+/* Something that springs up when it appears (SecurityChapter.tsx). */
 .reveal {
   transform-origin: 50% 100%;
-}
-.reveal[data-visible="false"] {
-  opacity: 0;
 }
 .reveal[data-visible="true"] {
   animation: hop-in-block 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both;
@@ -494,9 +490,6 @@ body {
   .hop-words[data-on="true"] > span,
   .reveal[data-visible="true"] {
     animation: none;
-  }
-  .reveal[data-visible="false"] {
-    opacity: 1;
   }
 }
 
@@ -610,15 +603,28 @@ body {
   position: absolute;
   inset: 0;
   background: var(--road);
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
-  transition: transform 0.4s var(--ease-out-soft);
+  opacity: 0;
+  transition: opacity 0.3s;
 }
 .road[data-state="open"]::before {
-  transform: none;
+  opacity: 0.26;
 }
-.road[data-state="open"] {
+/* The same label in ink on the road's colour, uncovered from the left as the
+   stage's time passes (--tip, from Journey.tsx). */
+.road > .road-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--road);
   color: #141014;
+  opacity: 0;
+  clip-path: inset(0 calc(100% - 100% * clamp(0, var(--tip, 0) - var(--i), 1)) 0 0);
+  transition: opacity 0.3s;
+}
+.road[data-state="open"] > .road-fill {
+  opacity: 1;
 }
 .road[data-state="closed"] {
   color: #a49da6;
@@ -626,7 +632,7 @@ body {
 .road > span {
   position: relative;
 }
-.road > span::after {
+.road > span:first-child::after {
   content: "";
   position: absolute;
   left: -0.25em;
@@ -638,11 +644,47 @@ body {
   transform-origin: 0 50%;
   transition: transform 0.4s var(--ease-out-soft);
 }
-.road[data-state="closed"] > span::after {
+.road[data-state="closed"] > span:first-child::after {
   transform: none;
 }
-.road:focus-visible {
+.road:focus-visible,
+.road-pause:focus-visible {
   outline-offset: -6px;
+}
+/* Hops along the top of the bar, on the end of what is filled. */
+.road-rabbit {
+  position: absolute;
+  bottom: 100%;
+  left: clamp(1.6rem, var(--tip, 0) * 25%, 100% - 0.9rem);
+  width: 1.75rem;
+  margin-bottom: -1px;
+  color: var(--message);
+  pointer-events: none;
+  transform: translate(-50%, var(--up, 0)) scaleX(var(--facing, 1));
+}
+.road-pause {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.75rem, 5vw, 3.5rem);
+  color: #fff;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+/* A button that fills up while the page waits to press it by itself. */
+.btn-timed {
+  position: relative;
+  overflow: hidden;
+}
+.btn-timed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.14;
+  transform: scaleX(var(--lead, 0));
+  transform-origin: 0 50%;
 }
 
 /* ==========================================================================
