@@ -2,31 +2,37 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { HopMark } from "./HopMark";
 import HopWords from "./HopWords";
 import { SectionLava } from "./LavaCanvas";
+import { usePrefersReducedMotion } from "./motion";
 
 /* ==========================================================================
    Transparency: one letter, looked at from the relay's side. It goes into an
    envelope, turns over to show the address, is held up to the light, and is
-   shredded. Pinned like the journey: scrolling moves it on.
+   shredded. Pinned like the journey: scrolling moves it on, and the line along
+   the bottom says how far.
    ========================================================================== */
 
-const STAGES: { title: string; body: string; link?: { href: string; label: string } }[] = [
+const STAGES: { step: string; title: string; body: string; link?: { href: string; label: string } }[] = [
   {
+    step: "Sealed",
     title: "Encryption hides what you say.",
     body: "It doesn’t hide that you said something. So here is exactly what our relay handles when a message passes through it.",
   },
   {
+    step: "Outside",
     title: "The relay sees the outside.",
     body: "Which number a message is for, when it arrived and how big it is. It also sees your network address while you’re connected, and doesn’t keep it.",
   },
   {
+    step: "Inside",
     title: "It never sees what’s inside.",
     body: "Not a word of any message or photo. And anything sent over your Wi-⁠Fi, directly across the internet or by Bluetooth never reaches it at all.",
   },
   {
+    step: "Forgotten",
     title: "And then it forgets.",
     body: "A message is deleted the moment it’s collected, and after seven days at most. There are no ads and no analytics, so there’s nothing worth selling.",
     link: { href: "/privacy", label: "Read the privacy policy" },
@@ -45,6 +51,7 @@ const STRIPS = Array.from({ length: 12 }, (_, i) => ({
 export function TransparencyChapter() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
@@ -52,13 +59,25 @@ export function TransparencyChapter() {
     if (next !== active) setActive(next);
   });
 
+  // The rabbit rides the end of the line, two hops to a step.
+  const along = useTransform(scrollYProgress, (p) => `${p * 100}%`);
+  const hop = useTransform(scrollYProgress, (p) => (reduce ? 0 : -Math.abs(Math.sin(p * STAGES.length * 2 * Math.PI)) * 16));
+
+  const goTo = (index: number) => {
+    const el = track.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const travel = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + ((index + 0.5) / STAGES.length) * travel, behavior: reduce ? "auto" : "smooth" });
+  };
+
   return (
     <section id="transparency" aria-label="What the relay can and can’t see" className="pointer-events-none relative">
       {/* 3 x 60vh of scrolling after the first stage. */}
       <div ref={track} data-scene-track className="relative h-[calc(100svh+180vh)]">
         {/* z-[-1]: see Journey.tsx, it keeps Safari's bars the right colour. */}
-        <div className="ground ground-violet gutter pointer-events-auto sticky top-0 z-[-1] grid h-svh min-h-120 grid-rows-[auto_minmax(0,1fr)] gap-6 overflow-hidden pb-6 pt-[max(5.1rem,11svh)] flat:min-h-80 flat:grid-cols-[1.1fr_1fr] flat:grid-rows-1 flat:pt-19 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-1 lg:items-center lg:gap-14 lg:py-0">
-          <SectionLava />
+        <div className="ground ground-lava gutter pointer-events-auto sticky top-0 z-[-1] grid h-svh min-h-120 grid-rows-[auto_minmax(0,1fr)] gap-6 overflow-hidden pb-24 pt-[max(5.1rem,11svh)] flat:min-h-80 flat:grid-cols-[1.1fr_1fr] flat:grid-rows-1 flat:pt-19 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-1 lg:items-center lg:gap-14 lg:pb-16 lg:pt-0">
+          <SectionLava tone="dusk" />
           <div className="grid">
             {STAGES.map((stage, i) => {
               const on = i === active;
@@ -88,6 +107,25 @@ export function TransparencyChapter() {
           <div className="flex min-h-0 items-center justify-center">
             <Envelope stage={active} />
           </div>
+
+          <nav aria-label="What happens to a message at the relay" className="gutter absolute inset-x-0 bottom-0">
+            <div aria-hidden className="relative h-1 rounded-full bg-foreground/20">
+              <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left rounded-full bg-foreground" />
+              <motion.div style={{ left: along, y: hop }} className="absolute bottom-1 -ml-4 w-8">
+                <HopMark className="w-full text-(--message)" />
+              </motion.div>
+            </div>
+            <ol className="grid grid-cols-4">
+              {STAGES.map((stage, i) => (
+                <li key={stage.step}>
+                  <button type="button" onClick={() => goTo(i)} aria-current={i === active ? "step" : undefined} className="step">
+                    <span className="max-sm:hidden">{i + 1}. </span>
+                    {stage.step}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </div>
       </div>
     </section>
@@ -103,7 +141,7 @@ function Envelope({ stage }: { stage: number }) {
 
       <div className="envelope-turn">
         {/* The back: the letter goes in here, and the flap closes over it. */}
-        <div className="envelope-side">
+        <div className="envelope-side envelope-back">
           <span className="envelope-inside" />
           <div className="envelope-letter">
             <span>On my way.</span>
@@ -137,7 +175,7 @@ function Envelope({ stage }: { stage: number }) {
                   <dd>Your network address</dd>
                 </dl>
                 <span className="envelope-stamp">
-                  <HopMark style={{ "--rabbit-top": "#141014", "--rabbit-bottom": "#141014" } as React.CSSProperties} />
+                  <HopMark />
                 </span>
               </div>
             </div>

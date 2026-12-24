@@ -13,7 +13,7 @@
    belongs to.
    ========================================================================== */
 
-export type Tone = "home" | "pink" | "teal" | "blue" | "lilac" | "warm" | "violet";
+export type Tone = "home" | "pink" | "teal" | "blue" | "lilac" | "warm" | "dusk" | "night";
 
 type RGB = [number, number, number];
 type Palette = { base: RGB; blobs: RGB[]; alpha: number; veil: string };
@@ -87,12 +87,8 @@ export class Lava {
       blue: lean("blue"),
       lilac: lean("lilac"),
       warm: lean("warm"),
-      violet: {
-        base: hex(read("--deep-base")),
-        blobs: [1, 2, 3, 4, 5].map((i) => hex(read(`--deep-${i}`))),
-        alpha: parseFloat(read("--deep-alpha")) || 0,
-        veil: "transparent",
-      },
+      dusk: lean("dusk"),
+      night: lean("night"),
     };
   }
 

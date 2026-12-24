@@ -51,7 +51,7 @@ export default function ThemeToggle() {
         next === "dark" ? "Switch to dark mode" : "Switch to light mode"
       }
       title={next === "dark" ? "Dark mode" : "Light mode"}
-      className="btn btn-ink tab min-h-11! w-11 rounded-xl! px-0!"
+      className="btn tab min-h-11! w-11 rounded-xl! px-0!"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

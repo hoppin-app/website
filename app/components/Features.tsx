@@ -1,24 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { useInView } from "motion/react";
 import HopWords from "./HopWords";
 import { SectionLava } from "./LavaCanvas";
 import Pocket from "./Pocket";
-import Reveal from "./Reveal";
+import TryIt from "./TryIt";
 import WorldCanvas from "./WorldCanvas";
 import type { Scene } from "./world/World";
 
 /* ==========================================================================
-   Features: the app itself, then one point at a time. Each shows the thing
-   happening rather than describing it.
+   Features: the app itself, to try, then one point at a time. Each shows the
+   thing happening rather than describing it.
    ========================================================================== */
 
 export function FeaturesChapter() {
   return (
     <section id="features" aria-labelledby="features-title">
-      <TheApp />
+      <TryIt />
       <SignUp />
       <div className="grid lg:grid-cols-2">
         <OnThePhone />
@@ -33,54 +32,6 @@ export function FeaturesChapter() {
 function useSeen<T extends HTMLElement>(amount = 0.5) {
   const ref = useRef<T>(null);
   return [ref, useInView(ref, { once: true, amount })] as const;
-}
-
-/* ---------------- The app: three real screens, standing up ---------------- */
-
-const SHOTS = [
-  { src: "/shots/home", alt: "hoppin’s chat list, with the conversation with Alex at the top.", className: "mt-24 max-sm:hidden lg:mt-40" },
-  {
-    src: "/shots/messages",
-    alt: "A hoppin conversation with Alex: Alex’s messages on the left, yours in violet on the right.",
-    className: "",
-  },
-  {
-    src: "/shots/bluetooth-mesh",
-    alt: "hoppin’s Bluetooth mesh screen, with Send over Bluetooth switched on and a drawing of a sealed message passing through two phones on its way.",
-    className: "mt-14 lg:mt-24",
-  },
-];
-
-function TheApp() {
-  return (
-    <div className="ground-lava gutter relative overflow-hidden border-b-4 border-foreground pt-24 sm:pt-32 lg:pt-40">
-      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-[1fr_1.15fr]">
-        <h2 id="features-title" className="t-title max-w-[9ch] lg:pb-40">
-          Simple to start. Honest all the way.
-        </h2>
-        <div className="flex h-92 justify-center gap-3 sm:h-112 sm:gap-5 lg:h-150 lg:justify-end">
-          {SHOTS.map((shot, i) => (
-            <Reveal key={shot.src} delay={i * 110} className={`w-44 shrink-0 sm:w-52 lg:w-[min(17rem,18vw)] ${shot.className}`}>
-              <div className="device">
-                <div className="device-screen">
-                  {(["light", "dark"] as const).map((theme) => (
-                    <Image
-                      key={theme}
-                      src={`${shot.src}-${theme}.webp`}
-                      alt={shot.alt}
-                      fill
-                      sizes="(max-width: 1024px) 210px, 272px"
-                      className={`object-cover object-top theme-${theme}-only`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 /* ---------------- Sign-up: the code hops out of the text ----------------- */
@@ -153,7 +104,7 @@ const DELIVERY: Scene[] = [
     phones: ({ W, H, unit }) => ({ you: spot(W, H, unit, 0.15, 0.36, 0.21), alex: spot(W, H, unit, 0.85, 0.44, 0.21) }),
   },
   {
-    tone: "violet",
+    tone: "dusk",
     road: "relay",
     quick: true,
     route: ["you", "den", "alex"],
@@ -167,7 +118,7 @@ const deliveryHeight = () => (window.innerWidth >= 1024 ? 420 : window.innerWidt
 function DirectSwitch() {
   const [on, setOn] = useState(true);
   return (
-    <div className={`ground ${on ? "" : "ground-violet ground-stage"} relative flex flex-col justify-between overflow-hidden pt-20 lg:pt-28`}>
+    <div className="ground relative flex flex-col justify-between overflow-hidden pt-20 lg:pt-28">
       <WorldCanvas scenes={DELIVERY} scene={on ? 0 : 1} rabbit={1.45} stage={deliveryHeight} />
       <div className="pointer-events-none relative px-[max(1.25rem,4.4vw)] lg:pl-[4vw]">
         <h3 className="t-title max-w-[11ch]">Every switch says what it costs.</h3>

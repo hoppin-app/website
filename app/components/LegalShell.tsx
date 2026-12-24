@@ -20,7 +20,7 @@ export default function LegalShell({
 }: {
   title: string;
   intro?: string;
-  tone?: Exclude<Tone, "violet" | "warm">;
+  tone?: Exclude<Tone, "warm" | "dusk" | "night">;
   showUpdated?: boolean;
   children: React.ReactNode;
 }) {

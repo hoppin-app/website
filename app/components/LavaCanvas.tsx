@@ -7,7 +7,7 @@ import { onThemeChange } from "./world/rabbit";
 
 /** Lava on a canvas half the size it is shown at, and at half the frames of
     everything else: it is that soft, and moves that slowly. */
-function useLava(page: boolean) {
+function useLava(page: boolean, tone: Tone = "home") {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const still = usePrefersReducedMotion();
 
@@ -15,7 +15,7 @@ function useLava(page: boolean) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const lava = new Lava(canvas, page ? currentPageTone() : "home", still);
+    const lava = new Lava(canvas, page ? currentPageTone() : tone, still);
     const draw = () => lava.draw(ctx, 0, 0, canvas.width, canvas.height);
     const resize = () => {
       const { width, height } = canvas.getBoundingClientRect();
@@ -71,7 +71,7 @@ function useLava(page: boolean) {
       window.removeEventListener("pointermove", stir);
       stops.forEach((stop) => stop());
     };
-  }, [page, still]);
+  }, [page, tone, still]);
 
   return canvasRef;
 }
@@ -85,10 +85,10 @@ export function PageLava() {
   return <canvas ref={useLava(true)} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[-1] h-lvh w-full" />;
 }
 
-/** Lava that fills one section, in that section's own colours. The section
-    needs `isolate` and a position. */
-export function SectionLava() {
-  return <canvas ref={useLava(false)} aria-hidden className="pointer-events-none absolute inset-0 z-[-1] h-full w-full" />;
+/** Lava that fills one section, in that section's own colours or leaning to a
+    `tone`. The section needs `isolate` and a position. */
+export function SectionLava({ tone }: { tone?: Tone }) {
+  return <canvas ref={useLava(false, tone)} aria-hidden className="pointer-events-none absolute inset-0 z-[-1] h-full w-full" />;
 }
 
 /** While this is on the page, the page's lava leans to `tone`. */

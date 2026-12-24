@@ -11,11 +11,11 @@
    LavaBackground.swift blends them. It runs behind the whole page. Over it,
    everything is ink, flat and hard-edged, and one accent: the violet of a
    message you send. The lava leans to a colour for each road a message can
-   take: pink the same Wi-Fi, teal the internet, blue Bluetooth, violet the
-   relay. What moves, hops.
+   take: pink the same Wi-Fi, teal the internet, blue Bluetooth, dusk (and
+   then night) the relay. What moves, hops.
 
-   Two kinds of section carry their own lava instead: .ground-ink, the app in
-   dark mode, and .ground-violet, the inside of a message bubble.
+   .ground-ink is the app in dark mode, whatever the theme, with lava of its
+   own.
 
    The theme switch sets `data-theme` on <html> before the first paint
    (layout.tsx); the media query only applies when JavaScript never ran.
@@ -30,7 +30,8 @@
   --c-pink: #f18fc0;
   --c-blue: #7eb2f8;
   --c-teal: #81dcd5;
-  --c-violet: #5a30d6;
+  --c-dusk: #fcb287;
+  --c-violet: #5c40cf;
 
   /* The lava (world/lava.ts reads these). */
   --lava-base: #f5f2fc;
@@ -53,16 +54,9 @@
   --lean-blue: #6ea6fb;
   --lean-lilac: #a083ee;
   --lean-warm: #ff9a5e;
+  --lean-dusk: #ffb27a;
+  --lean-night: #7d97dc;
   --lean-pull: 0.68;
-
-  /* The inside of a message bubble. */
-  --deep-base: #4a25bd;
-  --deep-1: #5c29d9;
-  --deep-2: #8a35c4;
-  --deep-3: #3a1696;
-  --deep-4: #2f4fd6;
-  --deep-5: #6b3cf0;
-  --deep-alpha: 0.62;
 
   /* The app in dark mode, whatever the theme. */
   --night-base: #0a0817;
@@ -83,32 +77,39 @@
   --faint: #67606f;
   --border: rgba(20, 16, 20, 0.16);
   --border-strong: rgba(20, 16, 20, 0.34);
-  --accent: #5a30d6;
-  --accent-soft: rgba(90, 48, 214, 0.1);
+  --accent: #5c40cf;
+  --accent-soft: rgba(92, 64, 207, 0.1);
+  --danger: #c8202c;
   --warn: #a83e00;
   --warn-soft: rgba(250, 115, 36, 0.18);
   --ink: #141014;
   --on-ink: #ffffff;
-
-  /* The logo's rabbit, in its own colours: the grey gradient from
-     docs/design/logo, dark on light, light on dark. */
-  --rabbit-top: #5a5a64;
-  --rabbit-bottom: #131318;
+  /* The labels stuck to the page's edges, and the bar of roads. */
+  --tab: #141014;
+  --on-tab: #ffffff;
+  --tab-edge: #4c494c;
+  --bar: #141014;
 
   /* The drawn world (World.ts reads these): the message, the phones, the frost
      on a stranger's screen, and the tint each road is drawn in. */
-  --message: #5a30d6;
+  --message: #3d3947;
   --phone: #141014;
+  --island: #141014;
+  --screen-off: #35313b;
   --on-screen: #141014;
-  --bubble-out: #5a30d6;
+  --bubble-out: #5c40cf;
   --bubble-in: #ffffff;
   --frost: rgba(255, 255, 255, 0.42);
   --road-lines: rgba(255, 255, 255, 0.85);
-  --road-home: rgba(90, 48, 214, 0.14);
+  --road-home: rgba(92, 64, 207, 0.14);
   --road-pink: rgba(214, 38, 124, 0.24);
   --road-teal: rgba(8, 140, 132, 0.34);
   --road-blue: rgba(20, 86, 220, 0.2);
-  --road-violet: rgba(18, 4, 74, 0.42);
+  --road-dusk: rgba(200, 84, 28, 0.3);
+  --road-night: rgba(28, 48, 124, 0.3);
+  --den: #fff3e6;
+  --sun: #ff9d2e;
+  --moon: #fffaf0;
 }
 
 :root[data-theme="dark"] {
@@ -127,15 +128,9 @@
   --lean-blue: #1a66f0;
   --lean-lilac: #6a35e6;
   --lean-warm: #fa6a24;
+  --lean-dusk: #cf5e55;
+  --lean-night: #2b4f9e;
   --lean-pull: 0.6;
-
-  --deep-base: #150a35;
-  --deep-1: #4a1fb8;
-  --deep-2: #6a2391;
-  --deep-3: #1d0c4d;
-  --deep-4: #2338a8;
-  --deep-5: #4f2bc0;
-  --deep-alpha: 0.42;
 
   --background: #0f0c14;
   --surface: #1b1722;
@@ -147,24 +142,33 @@
   --border-strong: rgba(255, 255, 255, 0.36);
   --accent: #b39dff;
   --accent-soft: rgba(179, 157, 255, 0.16);
+  --danger: #ff7b80;
   --warn: #ff9a5c;
   --warn-soft: rgba(250, 115, 36, 0.2);
   --ink: #f7f4f8;
   --on-ink: #141014;
-  --rabbit-top: #f6f6f8;
-  --rabbit-bottom: #a3a3ad;
+  --tab: #241f33;
+  --on-tab: #f7f4f8;
+  --tab-edge: #4b445e;
+  --bar: #1a1628;
 
-  --message: #ffffff;
-  --phone: #ebe6f5;
+  --message: #f4f1f8;
+  --phone: #5f5873;
+  --island: #0b0912;
+  --screen-off: #1f1b2b;
   --on-screen: #f7f4f8;
-  --bubble-in: #25212e;
+  --bubble-in: #24252c;
   --frost: rgba(10, 8, 23, 0.4);
   --road-lines: rgba(255, 255, 255, 0.3);
   --road-home: rgba(179, 157, 255, 0.14);
   --road-pink: rgba(240, 90, 165, 0.2);
   --road-teal: rgba(40, 205, 192, 0.2);
   --road-blue: rgba(80, 145, 255, 0.18);
-  --road-violet: rgba(140, 105, 255, 0.2);
+  --road-dusk: rgba(255, 170, 120, 0.2);
+  --road-night: rgba(130, 165, 255, 0.18);
+  --den: rgba(10, 8, 26, 0.55);
+  --sun: #ffab45;
+  --moon: #f6edda;
 }
 
 /* Without JavaScript the theme follows the device. */
@@ -183,8 +187,6 @@
     --accent: #b39dff;
     --ink: #f7f4f8;
     --on-ink: #141014;
-    --rabbit-top: #f6f6f8;
-    --rabbit-bottom: #a3a3ad;
   }
 }
 
@@ -219,9 +221,8 @@
 .ground-paper {
   background: var(--background);
 }
-/* These two bring their own lava (SectionLava): the colour underneath is only
-   there until it has been painted. */
-.ground-violet,
+/* Its lava is its own (SectionLava): the colour underneath is only there until
+   that has been painted. */
 .ground-ink {
   --foreground: #f9f7fc;
   --muted: rgba(255, 255, 255, 0.86);
@@ -231,20 +232,6 @@
   --accent: #ffffff;
   --ink: #ffffff;
   --on-ink: #141014;
-}
-.ground-violet {
-  --lava-base: var(--deep-base);
-  --lava-1: var(--deep-1);
-  --lava-2: var(--deep-2);
-  --lava-3: var(--deep-3);
-  --lava-4: var(--deep-4);
-  --lava-5: var(--deep-5);
-  --lava-alpha: var(--deep-alpha);
-  --lava-veil: transparent;
-  --shade: rgba(18, 4, 74, 0.42);
-  background: var(--deep-base);
-}
-.ground-ink {
   --lava-base: var(--night-base);
   --lava-1: var(--night-1);
   --lava-2: var(--night-2);
@@ -277,11 +264,6 @@
   --lava-5: var(--night-5);
   --lava-alpha: 0.42;
   --lava-veil: transparent;
-}
-
-/* In the journey the stage paints itself; only its words need to know. */
-.ground-stage {
-  background: none;
 }
 
 @theme inline {
@@ -567,9 +549,16 @@ body {
 }
 
 /* The labels stuck to the page's edges. The thin edge keeps them apart from
-   an ink-coloured section passing underneath. */
+   a section of the same colour passing underneath. */
 .tab {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-ink) 24%, var(--ink));
+  background: var(--tab);
+  color: var(--on-tab);
+  box-shadow: 0 0 0 2px var(--tab-edge);
+}
+/* The one that asks for something stays bright in the dark, too. */
+.tab-call {
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .btn-quiet {
@@ -657,25 +646,355 @@ body {
 }
 
 /* ==========================================================================
-   Phones that stand on the page with a real screenshot in them.
+   Try it: two pretend phones running the app (TryIt.tsx). Everything on them
+   is sized in cqw, hundredths of the screen's width, off the app's own
+   screens, so both phones are the same drawing at two sizes.
    ========================================================================== */
 
-.device {
-  position: relative;
-  aspect-ratio: 644 / 1400;
-  padding: 2.4%;
-  border-radius: 15% / 7%;
-  background: #141014;
+.task {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.875rem;
+  padding: 0 1rem 0 0.7rem;
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2.5px currentColor;
 }
-.device-screen {
+.task-tick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 2.5px currentColor;
+}
+.task-tick > svg {
+  width: 62%;
+  height: 62%;
+  color: var(--on-ink);
+  scale: 0;
+  transition: scale 0.35s cubic-bezier(0.34, 1.9, 0.5, 1);
+}
+.task[data-done="true"] .task-tick {
+  background: var(--ink);
+}
+.task[data-done="true"] .task-tick > svg {
+  scale: 1;
+}
+@media (min-width: 64rem) {
+  .task {
+    align-items: flex-start;
+    gap: 1.1rem;
+    width: 100%;
+    padding: 1.15rem 0 1.25rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .task-tick {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .task:hover .task-tick {
+    animation: btn-hop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+}
+
+.mock {
+  aspect-ratio: 0.468;
+  padding: 0.55rem;
+  border-radius: 3.1rem;
+  background: var(--phone);
+}
+.mock-yours {
+  width: min(20rem, 33svh, 62vw);
+  scroll-margin-block: 3.5rem;
+}
+.mock-theirs {
+  width: min(12.5rem, 20.5svh, 40vw);
+  padding: 0.36rem;
+  border-radius: 1.95rem;
+}
+/* Sideways, a phone sized to the screen's height would be too small to use. */
+@media (orientation: landscape) and (max-height: 31rem) {
+  .mock-yours {
+    width: 15rem;
+  }
+  .mock-theirs {
+    width: 9.5rem;
+  }
+}
+.mock-screen {
   position: relative;
-  width: 100%;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-radius: 13% / 6%;
+  border-radius: 2.6rem;
+  color: var(--on-screen);
+  container-type: inline-size;
+  font-weight: 450;
 }
-:root[data-theme="dark"] .device {
-  background: #3a343d;
+.mock-theirs .mock-screen {
+  border-radius: 1.62rem;
+}
+.mock-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4.6cqw 8cqw 0 11cqw;
+  font-size: 4.3cqw;
+  font-weight: 700;
+}
+.mock-status svg {
+  width: 5cqw;
+  height: 5cqw;
+}
+.mock-island {
+  position: absolute;
+  left: 50%;
+  top: 3.4cqw;
+  width: 29cqw;
+  height: 7.6cqw;
+  border-radius: 9cqw;
+  background: var(--island);
+  translate: -50% 0;
+}
+.mock-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 5cqw 4cqw 0;
+}
+/* Glass, as the app's buttons are. */
+.mock-round,
+.mock-field,
+.mock-who > span:last-child {
+  background: color-mix(in srgb, var(--bubble-in) 46%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-screen) 15%, transparent);
+}
+.mock-round {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 12.4cqw;
+  height: 12.4cqw;
+  border-radius: 99px;
+  font-size: 5.4cqw;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.2s;
+}
+button.mock-round:not(:disabled) {
+  cursor: pointer;
+}
+button.mock-round:not(:disabled):active {
+  scale: 0.88;
+}
+.mock-round[data-ready="true"] {
+  background: var(--bubble-out);
+  color: #fff;
+}
+.mock-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+}
+.mock-who > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17cqw;
+  height: 17cqw;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--on-screen) 11%, var(--bubble-in));
+  font-size: 4.6cqw;
+}
+.mock-who > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin-top: -2.4cqw;
+  padding: 1.1cqw 3.6cqw;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bubble-in) 88%, transparent);
+  font-size: 4.4cqw;
+}
+.mock-who svg {
+  width: 3cqw;
+  opacity: 0.55;
+}
+
+.mock-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2.2cqw;
+  min-height: 0;
+  margin-top: 1.5cqw;
+  padding: 0 3.4cqw 3cqw;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mock-thread {
+    scroll-behavior: smooth;
+  }
+}
+/* Older lines fade out under the header. */
+.mock-thread[data-full="true"] {
+  -webkit-mask-image: linear-gradient(transparent, #000 9%);
+  mask-image: linear-gradient(transparent, #000 9%);
+}
+.mock-day {
+  align-self: center;
+  margin: 1cqw 0 1.4cqw;
+  padding: 1cqw 3.2cqw;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--on-screen) 8%, transparent);
+  font-size: 3.3cqw;
+  font-weight: 600;
+  opacity: 0.72;
+}
+.mock-line {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mock-line[data-mine="true"] {
+  align-items: flex-end;
+}
+.mock-bubble {
+  max-width: 82%;
+  padding: 2.5cqw 3.9cqw;
+  border-radius: 1.3cqw 5.6cqw 5.6cqw;
+  background: var(--bubble-in);
+  font-size: 4.75cqw;
+  line-height: 1.28;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform-origin: 0 0;
+  animation: bubble-in 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.mock-line[data-mine="true"] > .mock-bubble {
+  border-radius: 5.6cqw 1.3cqw 5.6cqw 5.6cqw;
+  background: var(--bubble-out);
+  color: #fff;
+  transform-origin: 100% 0;
+}
+button.mock-bubble {
+  cursor: pointer;
+}
+.mock-bubble small {
+  display: block;
+  margin-top: 0.6cqw;
+  font-size: 3.4cqw;
+  opacity: 0.72;
+}
+@keyframes bubble-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.05, 0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+.mock-tick {
+  margin-top: 0.8cqw;
+  font-size: 4cqw;
+  color: color-mix(in srgb, var(--on-screen) 42%, transparent);
+}
+.mock-tick[data-status="read"] {
+  color: #1f7ae0;
+}
+.mock-menu {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-top: 1.6cqw;
+  padding: 2.9cqw 4.2cqw;
+  border-radius: 4.2cqw;
+  background: var(--bubble-in);
+  color: var(--danger);
+  font-size: 4.5cqw;
+  font-weight: 600;
+  cursor: pointer;
+  transform-origin: 90% 0;
+  animation: bubble-in 0.28s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.mock-typing {
+  display: flex;
+  gap: 1.3cqw;
+  width: fit-content;
+  padding-block: 4.1cqw;
+}
+.mock-typing > span {
+  width: 1.9cqw;
+  height: 1.9cqw;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.55;
+  animation: typing 0.9s ease-in-out infinite;
+}
+.mock-typing > span:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.mock-typing > span:nth-child(3) {
+  animation-delay: 0.26s;
+}
+@keyframes typing {
+  30% {
+    transform: translateY(-1.7cqw);
+  }
+  60% {
+    transform: none;
+  }
+}
+.mock-composer {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 0 3.2cqw 6cqw;
+}
+.mock-field {
+  flex: 1;
+  min-width: 0;
+  height: 12.4cqw;
+  padding: 0 4.4cqw;
+  border-radius: 99px;
+  font-size: 4.75cqw;
+}
+.mock-field::placeholder {
+  color: color-mix(in srgb, var(--on-screen) 52%, transparent);
+}
+/* Under 16px, iPhones zoom the page in on a field you tap. */
+@media (pointer: coarse) {
+  .mock-field {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-bubble,
+  .mock-menu,
+  .mock-typing > span {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
@@ -802,9 +1121,9 @@ body {
 
 .envelope {
   --envelope: #ffffff;
-  --envelope-line: #d9cffa;
-  --envelope-flap: #e4dbff;
-  --envelope-deep: #b7a4f5;
+  --envelope-line: #f6d6c0;
+  --envelope-flap: #ffe7d6;
+  --envelope-deep: #e8a680;
   --envelope-ink: #141014;
   position: relative;
   width: min(100%, 640px, 46svh);
@@ -832,10 +1151,10 @@ body {
   }
 }
 :root[data-theme="dark"] .envelope {
-  --envelope: #a78cff;
-  --envelope-line: #7d5df0;
-  --envelope-flap: #8f6bff;
-  --envelope-deep: #4a2ba0;
+  --envelope: #eec3a4;
+  --envelope-line: #d09c78;
+  --envelope-flap: #dfab87;
+  --envelope-deep: #8c5238;
 }
 
 .envelope-turn {
@@ -859,6 +1178,22 @@ body {
 }
 .envelope-front {
   transform: rotateY(180deg);
+  visibility: hidden;
+}
+/* Only the side facing you is there at all: Safari lets the flap show through
+   the front otherwise. They swap when the envelope is edge-on, a quarter of a
+   second into its turn. */
+.envelope-side {
+  transition: visibility 0s 0.27s;
+}
+.envelope[data-stage="1"] .envelope-side {
+  transition-delay: 0.89s;
+}
+.envelope:not([data-stage="0"]) .envelope-back {
+  visibility: hidden;
+}
+.envelope:not([data-stage="0"]) .envelope-front {
+  visibility: visible;
 }
 
 .envelope-inside {
@@ -1053,9 +1388,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0.7cqw dashed #fff;
+  border: 0.7cqw dashed var(--foreground);
   border-radius: 4.3cqw;
-  color: #fff;
+  color: var(--foreground);
   font-size: 5cqw;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -1064,6 +1399,27 @@ body {
 .envelope[data-stage="3"] .envelope-gone {
   opacity: 1;
   transition: opacity 0.4s 1.1s;
+}
+
+/* How far along you are: a line that fills as you scroll, with the rabbit
+   hopping on its end, and the four things it passes. */
+.step {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 0.5rem 1.15rem 0;
+  text-align: left;
+  font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.125rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity 0.25s;
+}
+.step:hover,
+.step[aria-current="step"] {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

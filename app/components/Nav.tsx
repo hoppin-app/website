@@ -26,16 +26,13 @@ export default function Nav() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-1.25 z-50">
       <nav aria-label="Main" className="gutter flex items-start justify-between pt-2.5 sm:pt-3.5">
-        <Link href="/" onClick={toTop} className="btn btn-ink tab pointer-events-auto min-h-11! px-3.5! rounded-xl!">
-          <HopMark
-            className="h-5 w-5"
-            style={{ "--rabbit-top": "var(--on-ink)", "--rabbit-bottom": "var(--on-ink)" } as React.CSSProperties}
-          />
+        <Link href="/" onClick={toTop} className="btn tab pointer-events-auto min-h-11! px-3.5! rounded-xl!">
+          <HopMark className="h-5 w-5" />
           hoppin
         </Link>
         <div className="pointer-events-auto flex gap-1.5">
           <ThemeToggle />
-          <AppStoreLink className="btn btn-ink tab min-h-11! px-3.5! rounded-xl!">Get the app</AppStoreLink>
+          <AppStoreLink className="btn tab tab-call min-h-11! px-3.5! rounded-xl!">Get the app</AppStoreLink>
         </div>
       </nav>
     </header>

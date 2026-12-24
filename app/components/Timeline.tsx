@@ -65,7 +65,7 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
 
   return (
     <nav aria-label="Chapters" className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
-      <ol className="tab relative rounded-l-xl bg-ink py-1 text-on-ink">
+      <ol className="tab relative rounded-l-xl py-1">
         <motion.li
           aria-hidden
           className="pointer-events-none absolute left-0 top-1 flex h-11 w-10 origin-bottom items-center justify-center"
@@ -75,16 +75,7 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
             reduce ? { duration: 0 } : { y: { type: "spring", stiffness: 260, damping: 22 }, scaleY: { duration: 0.45 } }
           }
         >
-          <HopMark
-            className="h-5.5 w-5.5"
-            style={
-              {
-                "--rabbit-top": "var(--on-ink)",
-                "--rabbit-bottom": "var(--on-ink)",
-                transform: back ? "scaleX(-1) rotate(-14deg)" : "rotate(14deg)",
-              } as React.CSSProperties
-            }
-          />
+          <HopMark className="h-5.5 w-5.5" style={{ transform: back ? "scaleX(-1) rotate(-14deg)" : "rotate(14deg)" }} />
         </motion.li>
         {chapters.map((chapter, i) => (
           <li key={chapter.id}>
@@ -98,7 +89,7 @@ export default function Timeline({ chapters }: { chapters: Chapter[] }) {
                 aria-hidden
                 className={`h-1.75 w-1.75 rounded-full bg-current transition-[opacity,scale] duration-200 group-hover:scale-150 ${i === active ? "opacity-0" : "opacity-60"}`}
               />
-              <span className="pointer-events-none absolute right-full mr-1.5 translate-x-2 whitespace-nowrap rounded-lg bg-ink px-3 py-1.5 text-[15px] font-bold tracking-[-0.01em] text-on-ink opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+              <span className="pointer-events-none absolute right-full mr-1.5 translate-x-2 whitespace-nowrap rounded-lg bg-(--tab) px-3 py-1.5 text-[15px] font-bold tracking-[-0.01em] text-(--on-tab) opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
                 {chapter.label}
               </span>
             </a>

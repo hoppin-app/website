@@ -186,12 +186,12 @@ export default function Pocket() {
       ref={phone}
       type="button"
       aria-label="Shake the phone: nothing gets out"
-      className="relative block w-[min(250px,64vw)] cursor-pointer rounded-[2.6rem] border-[9px] border-[#f7f4f8] p-0 lg:w-70"
+      className="relative block w-[min(250px,64vw)] cursor-pointer rounded-[2.6rem] border-[9px] border-[#6d6682] p-0 lg:w-70"
     >
       <span aria-hidden className="app-screen absolute inset-0 isolate overflow-hidden rounded-[2rem]">
         <SectionLava />
       </span>
-      <span aria-hidden className="absolute left-1/2 top-3 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#f7f4f8]" />
+      <span aria-hidden className="absolute left-1/2 top-3 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#0b0912]" />
       <span ref={room} aria-hidden className="relative block aspect-[1/1.5] overflow-hidden rounded-[2rem]">
         {KINDS.map(({ icon: IconComponent, color, ink }, i) => (
           <span

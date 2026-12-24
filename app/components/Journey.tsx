@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import AppStoreLink from "./AppStoreLink";
 import HopWords from "./HopWords";
 import WorldCanvas from "./WorldCanvas";
 import { usePrefersReducedMotion } from "./motion";
@@ -101,7 +100,7 @@ const SCENES: Scene[] = [
           },
   },
   {
-    tone: "violet",
+    tone: "dusk",
     route: ["you", "den", "alex"],
     road: "relay",
     note: ["Collected.", "The relay has nothing left."],
@@ -143,7 +142,7 @@ const STAGES: { id: string; road?: string; tone: Tone; title: string; body: stri
   {
     id: "relay",
     road: "Later",
-    tone: "violet",
+    tone: "dusk",
     title: "When Alex is offline",
     body: "The relay holds the sealed message until Alex’s phone collects it, then deletes it. It keeps nothing for more than seven days, and it can never read it.",
   },
@@ -189,7 +188,7 @@ export default function Journey() {
             z-[-1]: Safari colours its bars from a pinned box unless it is
             behind the page, and would keep the first colour it saw. */}
         <div
-          className={`ground ${STAGES[active].tone === "violet" ? "ground-violet ground-stage" : ""} pointer-events-auto sticky top-0 z-[-1] h-svh min-h-120 overflow-hidden flat:min-h-80`}
+          className="ground pointer-events-auto sticky top-0 z-[-1] h-svh min-h-120 overflow-hidden flat:min-h-80"
         >
           <WorldCanvas scenes={SCENES} scene={active} floor={BAR} beside />
 
@@ -209,7 +208,6 @@ export default function Journey() {
                       </h1>
                       <p className="t-lead mt-4 max-w-[34ch] flat:mt-2.5 lg:mt-6 lg:max-w-[36ch]">{stage.body}</p>
                       <div className={`mt-5 flex flex-wrap gap-2.5 flat:mt-3.5 flat:flex-nowrap lg:mt-7 ${on ? "pointer-events-auto" : ""}`}>
-                        <AppStoreLink className="btn btn-ink" tabIndex={on ? 0 : -1} />
                         <button type="button" onClick={() => scrollToStage(1)} className="btn btn-quiet" tabIndex={on ? 0 : -1}>
                           How it travels
                         </button>
@@ -228,7 +226,7 @@ export default function Journey() {
             })}
           </div>
 
-          <nav aria-label="Ways a message travels" className="absolute inset-x-0 bottom-0 h-14 bg-[#141014]">
+          <nav aria-label="Ways a message travels" className="absolute inset-x-0 bottom-0 h-14 bg-(--bar)">
             <ol className="grid h-full grid-cols-4">
               {STAGES.map((stage, i) =>
                 stage.road ? (
@@ -241,7 +239,7 @@ export default function Journey() {
                       className="road"
                       style={
                         {
-                          "--road": `var(--c-${stage.tone === "violet" ? "lilac" : stage.tone})`,
+                          "--road": `var(--c-${stage.tone})`,
                         } as React.CSSProperties
                       }
                     >

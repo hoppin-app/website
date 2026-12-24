@@ -7,8 +7,8 @@ import { Hopper, Spring, onThemeChange, runWhileVisible, type Point } from "./ra
    It stands on the app's lava (lava.ts), and so does every phone's screen.
    Over that, three things, always drawn the same way so any scene reads at a
    glance: the road is a tint of its own colour, the phones are ink, and the
-   message (the rabbit, its trail, the rings where it lands) is the violet of a
-   message you send in the app, or white where it is dark.
+   message (the rabbit, its trail, the rings where it lands) is the grey of the
+   logo's rabbit: dark on light, light on dark.
 
    A scene says which phones stand where, which way the message goes and what
    the road looks like. Changing scene moves the same phones to their new
@@ -53,7 +53,6 @@ export type Scene = {
   quick?: boolean;
 };
 
-type Colors = { shade: string; on: string; message: string };
 type Phone = {
   id: PhoneId;
   x: Spring;
@@ -70,9 +69,18 @@ type Phone = {
 };
 
 const IDS: PhoneId[] = ["a", "b", "c", "d", "e", "you", "alex"];
-const TONES: Tone[] = ["home", "pink", "teal", "blue", "lilac", "warm", "violet"];
+const TONES: Tone[] = ["home", "pink", "teal", "blue", "lilac", "warm", "dusk", "night"];
 const WHITE = "#ffffff";
 const TRAIL_LIFE = 2.4;
+
+/* The relay's scene runs on a clock, in hours from midnight on Monday: the
+   message arrives on Monday afternoon and Alex is back on Tuesday morning. */
+const SENT = 14;
+const COLLECTED = 32;
+/** The wait, in seconds. */
+const WAIT = 5;
+const SUNSET = 20;
+const SUNRISE = 30;
 
 const ease = (u: number) => 1 - Math.pow(1 - Math.min(1, u), 3);
 
@@ -82,8 +90,11 @@ export class World {
       height to itself (`stage`). */
   private above = 0;
   private view: View = { W: 1, H: 1, floor: 1, wide: true, unit: 1, left: 0, span: 1, lift: 1 };
-  private colors = {} as Record<Tone, Colors>;
+  private shades = {} as Record<Tone, string>;
+  private sky = { sun: "#ff9d2e", moon: WHITE, den: WHITE, off: "#35313b" };
+  private message = "#141014";
   private frame = "#141014";
+  private island = "#141014";
   private ink = "#141014";
   private lines = WHITE;
   private frost = "transparent";
@@ -100,7 +111,9 @@ export class World {
   private rabbit = new Hopper();
   private at: Stop | null = null;
   private pause = 0.9;
+  /** How much of the wait for Alex has gone by, 0 to 1. */
   private night = 0;
+  private hour = SENT;
   private time = 0;
   private trail: { x: number; y: number; born: number }[] = [];
   private rings: { x: number; y: number; t: number }[] = [];
@@ -172,6 +185,12 @@ export class World {
     return this.scenes[this.index];
   }
 
+  /** The relay's scene goes from dusk to night and back while it waits. */
+  private get tone(): Tone {
+    const dark = this.scene.tone === "dusk" && !this.scene.quick && this.hour > SUNSET - 0.6 && this.hour < SUNRISE + 0.4;
+    return dark ? "night" : this.scene.tone;
+  }
+
   private phone(id: PhoneId) {
     return this.phones.find((p) => p.id === id)!;
   }
@@ -182,6 +201,7 @@ export class World {
     const { rabbit, view } = this;
     this.lava.flood(this.scene.tone, rabbit.visible ? rabbit.x : view.W / 2, (rabbit.visible ? rabbit.y : view.floor) + this.above);
     this.night = 0;
+    this.hour = SENT;
     this.den.to = 1;
     for (const phone of this.phones) {
       phone.off = false;
@@ -352,6 +372,7 @@ export class World {
       this.den.to = 1;
       if (scene.road === "relay") {
         this.night = 0;
+        this.hour = SENT;
         this.aim();
       }
       rabbit.place(() => {
@@ -444,8 +465,17 @@ export class World {
 
     if (this.at === "den" && this.rabbit.free && this.night < 1) {
       const before = this.night;
-      this.night = Math.min(1, this.night + dt / (this.scene.quick ? 0.8 : 3.4));
+      this.night = Math.min(1, this.night + dt / (this.scene.quick ? 0.8 : WAIT));
       if (before < 0.8 && this.night >= 0.8) this.aim(); // Alex is back
+    }
+    if (this.scene.road === "relay" && !this.scene.quick) {
+      const before = this.tone;
+      if (this.night > 0 && this.night < 1) this.hour = SENT + (COLLECTED - SENT) * this.night;
+      else if (this.night === 1) this.hour = Math.min(SENT + 24, this.hour + dt * 1.6);
+      if (this.tone !== before) {
+        const low = this.orb(before === "night" ? this.hour : SUNSET);
+        this.lava.flood(this.tone, low.x, low.y + this.above);
+      }
     }
 
     this.rabbit.update(dt);
@@ -462,6 +492,7 @@ export class World {
   /** Reduced motion: one still frame, with the whole route drawn in. */
   private freeze() {
     this.night = 1;
+    this.hour = COLLECTED + 2;
     this.aim();
     for (const p of this.phones) [p.x, p.top, p.w, p.power].forEach((s) => s.snap());
     Object.values(this.roads).forEach((s) => s.snap());
@@ -496,15 +527,11 @@ export class World {
   private readColors() {
     const css = getComputedStyle(this.canvas);
     const read = (name: string) => css.getPropertyValue(name).trim();
-    for (const tone of TONES) {
-      const dark = tone === "violet";
-      this.colors[tone] = {
-        shade: read(`--road-${tone}`),
-        on: dark ? WHITE : read("--on-screen"),
-        message: dark ? WHITE : read("--message"),
-      };
-    }
+    for (const tone of TONES) this.shades[tone] = read(`--road-${tone}`);
+    this.message = read("--message");
+    this.sky = { sun: read("--sun"), moon: read("--moon"), den: read("--den"), off: read("--screen-off") };
     this.frame = read("--phone");
+    this.island = read("--island");
     this.ink = read("--on-screen");
     this.lines = read("--road-lines");
     this.frost = read("--frost");
@@ -518,13 +545,12 @@ export class World {
   }
 
   private draw() {
-    const { ctx, view, colors } = this;
+    const { ctx, view, message } = this;
     const { W, H } = view;
     this.lava.draw(ctx, 0, 0, W, H + this.above);
     ctx.save();
     ctx.translate(0, this.above);
 
-    const tone = colors[this.scene.tone];
     this.drawMesh();
     this.drawGlobe();
     this.drawHouse();
@@ -532,17 +558,17 @@ export class World {
 
     for (const dot of this.trail) {
       const left = this.options.still ? 1 : 1 - (this.time - dot.born) / TRAIL_LIFE;
-      ctx.fillStyle = tone.message;
+      ctx.fillStyle = message;
       ctx.beginPath();
       ctx.arc(dot.x, dot.y, 3.4 * Math.min(1, left * 1.6), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    if (this.rabbit.behind) this.rabbit.draw(ctx, this.rabbitHeight, tone.message);
+    if (this.rabbit.behind) this.rabbit.draw(ctx, this.rabbitHeight, message);
     for (const phone of this.phones) this.drawPhone(phone);
 
     for (const ring of this.rings) {
-      ctx.strokeStyle = tone.message;
+      ctx.strokeStyle = message;
       ctx.lineCap = "round";
       for (const lag of [0, 0.22]) {
         const u = ring.t - lag;
@@ -553,7 +579,7 @@ export class World {
         ctx.stroke();
       }
     }
-    if (!this.rabbit.behind) this.rabbit.draw(ctx, this.rabbitHeight, tone.message);
+    if (!this.rabbit.behind) this.rabbit.draw(ctx, this.rabbitHeight, message);
     ctx.restore();
   }
 
@@ -574,9 +600,9 @@ export class World {
     ctx.save();
     this.box(x + edge, y + edge, w - edge * 2, h, w * 0.125);
     ctx.clip();
-    ctx.fillStyle = "#0c0a0e";
+    ctx.fillStyle = this.sky.off;
     ctx.fillRect(x, y, w, h);
-    if (main) this.drawName(phone, x + edge, y + edge, w - edge * 2, "#625b66");
+    if (main) this.drawName(phone, x + edge, y + edge, w - edge * 2, "#8d8699");
     ctx.globalAlpha = Math.max(0, Math.min(1, phone.power.x));
     this.wallpaper.draw(ctx, x, y, w, h);
     if (!main) {
@@ -588,7 +614,7 @@ export class World {
     else this.drawLock(phone.x.x, y + w * 0.72, w * 0.36 * (1 + phone.lock.x * 0.5));
     ctx.restore();
 
-    ctx.fillStyle = this.frame;
+    ctx.fillStyle = this.island;
     this.box(phone.x.x - w * 0.14, y + edge * 2, w * 0.28, w * 0.075, w);
     ctx.fill();
   }
@@ -665,7 +691,7 @@ export class World {
     const p = this.roads.mesh.x;
     if (p < 0.01) return;
     const { ctx, view } = this;
-    ctx.fillStyle = this.colors.blue.shade;
+    ctx.fillStyle = this.shades.blue;
     for (const phone of this.phones) {
       const r = view.span * (view.wide ? 0.105 : 0.2) * p * phone.power.x;
       if (r <= 0 || phone.top.x > view.H) continue;
@@ -679,10 +705,10 @@ export class World {
   private drawGlobe() {
     const p = this.roads.globe.x;
     if (p < 0.01) return;
-    const { ctx, view, colors } = this;
+    const { ctx, view } = this;
     const { x, y: rest, r } = this.globe();
     const y = rest + (1 - p) * view.H * 0.6;
-    ctx.fillStyle = colors.teal.shade;
+    ctx.fillStyle = this.shades.teal;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -705,7 +731,7 @@ export class World {
   private drawHouse() {
     const p = this.roads.house.x;
     if (p < 0.01) return;
-    const { ctx, view, colors } = this;
+    const { ctx, view } = this;
     const { W, H, floor, wide, lift } = view;
     const drop = (1 - p) * H;
     const left = wide ? W * 0.475 : W * 0.05;
@@ -714,7 +740,7 @@ export class World {
     const peak = (wide ? H * 0.12 : H * (lift > 1 ? 0.34 : 0.44)) + drop;
     const eaves = (wide ? H * 0.42 : H * (lift > 1 ? 0.49 : 0.57)) + drop;
     const round = wide ? 26 : 15;
-    ctx.fillStyle = colors.pink.shade;
+    ctx.fillStyle = this.shades.pink;
     ctx.beginPath();
     ctx.moveTo(left, floor + drop + 60);
     ctx.arcTo(left, eaves, mid, peak, round);
@@ -730,7 +756,7 @@ export class World {
     ctx.lineCap = "round";
     ctx.lineWidth = size * 0.3;
     for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = ctx.fillStyle = i < lit || i === 0 ? this.lines : colors.pink.shade;
+      ctx.strokeStyle = ctx.fillStyle = i < lit || i === 0 ? this.lines : this.shades.pink;
       ctx.beginPath();
       if (i === 0) {
         ctx.arc(mid, base, size * 0.24, 0, Math.PI * 2);
@@ -742,26 +768,100 @@ export class World {
     }
   }
 
-  /** Later: a hill with a burrow, and the moon crossing until Alex is back. */
-  private drawRelay() {
-    const p = this.roads.relay.x;
-    if (p < 0.01) return;
-    const { ctx, view, colors } = this;
-    const { H, floor, wide, left, span, lift } = view;
-    const { x, half, top, door } = this.hill();
-    const drop = (1 - p) * H * 0.8;
+  /** Where the sun is at some hour, or, twelve hours on, the moon. Both come up
+      from behind the hill and go down before Alex's phone. */
+  private orb(hour: number) {
+    const { H, floor, wide, left, span, lift } = this.view;
+    const r = wide ? H * 0.046 : H * 0.03;
+    const turn = ((((hour % 24) - 6 + 24) % 24) / 14) * Math.PI;
+    const low = floor + r * 1.6;
+    const high = H * (wide ? 0.2 : lift > 1 ? 0.42 : 0.47);
+    return { x: left + span * ((wide ? 0.665 : 0.6) - Math.cos(turn) * (wide ? 0.115 : 0.12)), y: low - Math.sin(turn) * (low - high), r };
+  }
 
-    const across = this.night;
-    const moonX = left + span * (wide ? 0.52 + across * 0.44 : 0.3 + across * 0.62);
-    const moonY = (wide ? H * 0.36 : H * (lift > 1 ? 0.5 : 0.62)) - Math.sin(across * Math.PI * 0.62) * H * (wide ? 0.2 : 0.13) + drop;
-    if (!this.scene.quick) {
-      ctx.fillStyle = "#cdbcff";
+  /** The sun and the moon over the relay, and what time it is by them. */
+  private drawSky(drop: number) {
+    const { ctx, view, hour } = this;
+    const { H, floor, W, wide } = view;
+    const dark = Math.max(0, Math.min(1, (hour - SUNSET + 0.4) / 1.6, (SUNRISE + 0.6 - hour) / 1.6));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, floor);
+    ctx.clip();
+
+    if (dark > 0) {
+      ctx.fillStyle = this.sky.moon;
+      const { x } = this.orb(13);
+      const spread = wide ? H * 0.26 : W * 0.3;
+      const top = wide ? H * 0.12 : H * 0.42;
+      for (const [sx, sy, size] of [[-0.95, 0.3, 2.2], [-0.62, 0.02, 1.6], [-0.4, 0.55, 1.8], [0.02, -0.04, 1.5], [0.46, 0.34, 2.4], [0.7, 0.04, 1.7], [0.98, 0.5, 1.6]]) {
+        ctx.globalAlpha = dark * (0.65 + 0.35 * Math.sin(this.time * 2 + sx * 9));
+        ctx.beginPath();
+        ctx.arc(x + sx * spread, top + sy * H * 0.2 + drop, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const sun = this.orb(hour);
+    if (sun.y < floor + sun.r) {
+      const y = sun.y + drop;
+      ctx.fillStyle = ctx.strokeStyle = this.sky.sun;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, wide ? H * 0.052 : H * 0.034, 0, Math.PI * 2);
+      ctx.arc(sun.x, y, sun.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineCap = "round";
+      ctx.lineWidth = sun.r * 0.2;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + this.time * 0.25;
+        ctx.moveTo(sun.x + Math.cos(a) * sun.r * 1.06, y + Math.sin(a) * sun.r * 1.06);
+        ctx.lineTo(sun.x + Math.cos(a) * sun.r * 1.36, y + Math.sin(a) * sun.r * 1.36);
+      }
+      ctx.stroke();
+    }
+    // The moon keeps to the hours the sun is down: 19:00 to 07:00.
+    const moon = this.orb(6 + ((hour - 19) / 12) * 14);
+    const up = hour > 19 && hour < 31;
+    if (up) {
+      // A crescent: a disc with a bite out of it, the bite's edge going back.
+      const { x, r } = moon;
+      const y = moon.y + drop;
+      ctx.fillStyle = this.sky.moon;
+      ctx.beginPath();
+      const [lean, bite, gap] = [-0.44, 0.8, 0.465];
+      const outer = Math.acos((gap * gap + 1 - bite * bite) / (2 * gap));
+      const inner = Math.PI - Math.acos((gap * gap + bite * bite - 1) / (2 * gap * bite));
+      ctx.arc(x, y, r, lean + outer, lean - outer);
+      ctx.arc(x + Math.cos(lean) * gap * r, y + Math.sin(lean) * gap * r, r * bite, lean - inner, lean + inner, true);
       ctx.fill();
     }
 
-    ctx.fillStyle = colors[this.scene.road === "relay" ? this.scene.tone : "violet"].shade;
+    const by = up && moon.y < sun.y ? moon : sun;
+    const size = wide ? Math.max(15, H * 0.021) : 13;
+    const minutes = Math.round((hour % 1) * 6) * 10;
+    const clock = `${hour < 24 ? "Mon" : "Tue"} ${String((Math.floor(hour) + (minutes === 60 ? 1 : 0)) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    ctx.fillStyle = this.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `800 expanded ${size}px ${this.font}`;
+    const line = by.y + by.r * 1.5 + size * 1.25;
+    ctx.globalAlpha = Math.max(0, Math.min(1, (this.hill().top - line) / 14)); // gone before it touches the hill
+    ctx.fillText(clock, by.x, line + drop);
+    ctx.restore();
+  }
+
+  /** Later: a hill with a burrow, and the day going by until Alex is back. */
+  private drawRelay() {
+    const p = this.roads.relay.x;
+    if (p < 0.01) return;
+    const { ctx, view } = this;
+    const { H, floor, wide } = view;
+    const { x, half, top, door } = this.hill();
+    const drop = (1 - p) * H * 0.8;
+    if (!this.scene.quick) this.drawSky(drop);
+
+    ctx.fillStyle = this.shades[this.scene.road === "relay" ? this.tone : "dusk"];
     ctx.beginPath();
     ctx.moveTo(x - half * 1.35, floor + 60);
     ctx.bezierCurveTo(x - half * 0.85, floor + drop, x - half * 0.75, top + drop, x, top + drop);
@@ -769,12 +869,12 @@ export class World {
     ctx.fill();
 
     const open = Math.max(0, this.den.x);
-    ctx.fillStyle = "#0d0818";
+    ctx.fillStyle = this.sky.den;
     ctx.beginPath();
     ctx.ellipse(x, floor + drop, door * 0.72 * Math.min(1, open * 1.2), door * open, 0, Math.PI, 0);
     ctx.fill();
 
-    ctx.fillStyle = colors[this.scene.tone].on;
+    ctx.fillStyle = this.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     const size = wide ? Math.max(18, H * 0.034) : 17;
@@ -782,7 +882,7 @@ export class World {
     ctx.font = `850 expanded ${size}px ${this.font}`;
     ctx.fillText("Relay", x, label);
     if (wide && H > 480) {
-      ctx.font = `500 ${size * 0.52}px ${this.font}`;
+      ctx.font = `550 ${size * 0.52}px ${this.font}`;
       ctx.fillText(open > 0.5 && this.at === "den" ? "Holding 1 sealed message" : "Holding nothing", x, label + size * 0.85);
     }
   }
